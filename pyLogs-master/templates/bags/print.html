@@ -1,0 +1,126 @@
+{% extends "layouts/print_backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+    <style type="text/css">
+        .table.main-form {
+            margin: 0px;
+            width: 7.8cm;
+            height: 9.8cm;
+        }
+
+        .table.sub-form {
+            margin: 0px;
+        }
+
+        .container {
+            margin: 0 auto;
+            font-size: 18px;
+            font-weight: 700;
+            /*border: 1px solid black;*/
+        }
+
+        .table.main-form > tbody > tr > td {
+            padding: 2px 5px 0px 5px !important;
+            border: 2px solid #c0c1c4;
+        }
+
+        .table.main-form > tbody > tr > td > .table td {
+            padding: 0px !important;
+            border: none;
+        }
+
+        .no-margin {
+            margin: 0px !important;
+        }
+
+        td span {
+            line-height: 20px;
+        }
+
+        .logo {
+            height: 20px;
+        }
+
+        .btn-print {
+            position: fixed;
+            top: 25%;
+            right: 0;
+        }
+
+        .break-word{
+            word-wrap:break-word;
+        }
+
+        @media print {
+            .hidden-print{display:none!important}
+            .logo {
+                height: 20px !important;
+            }
+
+            p {
+                margin-bottom: 0px !important;
+            }
+
+            .pagebreak {
+                page-break-before: always;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block footer %}
+{% endblock %}
+
+{% block main %}
+    {% load static %}
+    {% if message %}
+        <div class="alert alert-danger" role="alert">
+            {{ message }}
+        </div>
+        {% else %}
+        {% for item in bags %}
+        <table class="table table-bordered main-form container" class="no-margin">
+            <tr>
+                <td>
+                    <strong>BT/HN1</strong> <br />
+                    <center>
+                        {% ph_barcode item.bag_code as ph_barcode %}
+                            {{ph_barcode|safe}}
+                    </center>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <center>
+                        <strong>Số kiện: {{item.total_quantity | intcomma }} Kiện</strong> <br />
+                        {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                        <strong>Trọng lượng bao: {{gross_weight | intcomma}} Kg</strong>
+                    </center>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <center>
+                        {{ item.created_at|date:'Y-m-d' }} {{ item.created_at|time:'H:i' }}
+                    </center>
+                </td>
+            </tr>
+        </table>
+        {% if forloop.counter < bags|length %}
+        <div class="clear-fix hidden-print">&nbsp;</div>
+        <div class="pagebreak"></div>
+        {% endif %}
+        {% empty %}
+        <div class="alert alert-danger" role="alert">
+            Không có dữ liệu
+        </div>
+        {% endfor %}
+        {% if bags %}
+        <div class="btn-print hidden-print">
+        <button class="btn btn-info" onclick="window.print();"><i class="fa fa-print"></i> In bao hàng</button>
+        </div>
+        {% endif %}
+        {% endif %}
+{% endblock %}

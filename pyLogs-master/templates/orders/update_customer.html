@@ -1,0 +1,99 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+    <link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+    <link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+    <script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+    <!-- Page level custom scripts -->
+    <script src="{% static 'sb2/js/orders/update_customer.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+    {% load static %}
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-info"> <i class="fas fa-box"></i>
+            {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+    </div>
+    {% if message %}
+        <div class="alert alert-danger" role="alert">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <!-- Content Row -->
+    <div class="row">
+        <!-- Area Chart -->
+        <div class="col-xl-12 col-lg-12">
+            <div class="card shadow mb-4">
+                <!-- Card Header - Dropdown -->
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        <form class="user" id="frmCreate" action="{% url 'orders:create' %}" method="post">
+                            {% csrf_token %}
+                            <div class="form-group row">
+                                <div class="col-sm-5 mb-3 mb-sm-0">
+                                    <select class="form-control select2" name="customer_code" required
+                                            aria-label='{% ph_text_name "customer_code" %}'>
+                                        <option value="">{% ph_text_name "customer_code" True %}</option>
+                                            {% for key, val in customercache.items %}
+                                                <option value="{{key}}">
+                                                    {{key}} - {{val.username}}
+                                                </option>
+                                            {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-sm-5 mb-3 mb-sm-0">
+                                    <input type="text" class="form-control form-control-user2"
+                                           placeholder='Mã vận đơn hoặc mã bao hàng *' name="tracking_code" required>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <h6 class="m-0 font-weight-bold text-primary">{% ph_label_name request.resolver_match|full_resolver_match_name %}: <span
+                                    class="h4" id="total_item">0</span></h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <input type="checkbox" class="custom-control-input" id="customCheck">
+                        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                            <thead>
+                            <tr>
+                                <th>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="tableCheckAll">
+                                        <label class="form-check-label" for="tableCheckAll">
+                                        </label>
+                                    </div>
+                                </th>
+                                <th>{% ph_text_name "customer_code" %}</th>
+                                <th>{% ph_text_name "tracking_code" %}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    </script>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+
+<script src="{% static 'sb2/js/bags/detail.js' %}"></script>
+<!-- Page level custom scripts -->
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"> <i class="fas fa-suitcase"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% else %}
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <div class="row">
+                    <div class="col-xl-6 col-lg-6">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            {% ph_label_name request.resolver_match|full_resolver_match_name 1 %}
+                        </h6>
+                    </div>
+                    <div class="col-xl-6 col-lg-6">
+                        <div class="btn-toolbar float-right">
+                            <button type="button" class="btn btn-primary">
+                                ID <span class="badge badge-light">{{bag.id}}</span>
+                                <span class="sr-only">unread messages</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="user" id="frmUpdate" action="{% url 'bags:detail' %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="bag_code">{% ph_text_name "bag_code" %}</label>
+                            <input type="text" class="form-control form-control-user2" id="bag_code"
+                                   placeholder='{% ph_text_name "bag_code" %}' disabled
+                                   value="{{bag.bag_code}}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="gross_weight">{% ph_text_name "gross_weight" %}</label>
+                            {% fraction_filter bag.gross_weight 1000 as bag_gross_weight %}
+                            <input type="text" class="form-control form-control-user2" id="gross_weight"
+                                   placeholder='{% ph_text_name "gross_weight" %}' disabled
+                                   value="{{bag_gross_weight | intcomma}}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="total_quantity">{% ph_text_name "total_quantity" %}</label>
+                            <input type="text" class="form-control form-control-user2" id="total_quantity"
+                                   placeholder='{% ph_text_name "total_quantity" %}' disabled
+                                   value="{{bag.total_quantity | intcomma}}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="created_at">{% ph_text_name "created_at" %}</label>
+                            <input type="text" class="form-control form-control-user2" id="created_at"
+                                   placeholder='{% ph_text_name "created_at" %}' disabled
+                                   value="{{ bag.created_at|date:'Y-m-d' }} {{ bag.created_at|time:'H:i' }}"
+                            >
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="user_created">{% ph_text_name "user_created" %}</label>
+                            <input type="text" class="form-control form-control-user2" id="user_created"
+                                   placeholder='{% ph_text_name "user_created" %}' disabled
+                                   value="{% ph_item_from_dict usercache bag.user_id 'username' %}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="user_created">{% ph_text_name "status" %}</label>
+                            <input type="text" class="form-control form-control-user2" id="status"
+                                   placeholder='{% ph_text_name "status" %}' disabled
+                                   value="{% ph_item_from_dict statuscache bag.status 'name' %}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <label for="user_created">{% ph_text_name "warehouse_code" %}</label>
+                            <select class="form-control" name="wh_id" aria-label="Kho VN">
+                                {% for key, val in warehouse.items %}
+                                <option value="{{val.id}}" {% if val.id == bag.wh_id %} selected {% endif %}>
+                                    {{val.name}}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label>&nbsp;</label>
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block" rel="{{bag.id}}"><i
+                                    class="fas fa-boxes"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            {% ph_label_name request.resolver_match|full_resolver_match_name 2 %}
+                        </h6>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "stt" %}</th>
+                            <th>{% ph_text_name "customer_code" %}</th>
+                            <th>{% ph_text_name "tracking_code" %}</th>
+                            <th>{% ph_text_name "product_name_cn" %} (g)</th>
+                            <th>{% ph_text_name "total_fee" %}</th>
+                            <th>{% ph_text_name "gross_weight" %}</th>
+                            <th>{% ph_text_name "total_quantity" %}</th>
+                            <th>{% ph_text_name "total_amount" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in orders %}
+                        <tr>
+                            <td></td>
+                            <td>
+                                {{ item.customer_code }}
+                            </td>
+                            <td>
+                                <a href="/orders/print/?id={{ item.id }}" target="_blank">
+                                    <i class="fa fa-print"></i> {{ item.tracking_code }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ item.product_name_cn }}
+                            </td>
+                            <td>
+                                {{ item.total_fee | intcomma }}
+                            </td>
+                            <td>
+                                {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                {{ gross_weight | intcomma }}
+                            </td>
+                            <td>
+                                {{ item.total_quantity | intcomma }}
+                            </td>
+                            <td>
+                                {{ item.total_amount | intcomma }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

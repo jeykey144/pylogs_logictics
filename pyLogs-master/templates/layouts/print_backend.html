@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    {% load static %}
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta name="ROBOTS" content="NOINDEX, NOFOLLOW"/>
+    <meta name="Googlebot" content="noindex,nofollow,noarchive"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="duonglh">
+
+    <title>{% block title %}Lê Phương Logistics{% endblock %}</title>
+
+    <link rel="shortcut icon" href="{% static 'sb2/img/phllogo1.ico' %}" type="image/x-icon">
+    <link rel="icon" href="{% static 'sb2/img/phllogo1.ico' %}" type="image/x-icon">
+    <!-- Custom styles for this template-->
+    <link href="{% static 'sb2/css/print.css' %}" rel="stylesheet">
+    {% block header %}{% endblock %}
+</head>
+
+<body>
+    <div style="font-size: 14px; font-weight: 700;">
+        <center>
+            {% block main %}{% endblock %}
+        </center>
+    </div>
+    {% block footer %}{% endblock %}
+</body>
+
+</html>

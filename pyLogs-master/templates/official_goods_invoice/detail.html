@@ -1,0 +1,291 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+
+<script src="{% static 'sb2/js/official_goods_invoice/detail.js' %}"></script>
+<!-- Page level custom scripts -->
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-suitcase"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+        #{% invoice_code_gen request|request_input_match:'id' %}
+    </h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% else %}
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <div class="row">
+                    <div class="col-xl-6 col-lg-6">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            {% ph_label_name request.resolver_match|full_resolver_match_name 1 %}
+                            <strong>{{ invoice.money_collect | intcomma }} Vnd</strong>
+                        </h6>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form class="user" id="frmUpdate" action="{% url 'invoice:official_goods_detail' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="invoice_id" value="{{invoice.id}}">
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label>Mã phiếu</label>
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='Mã phiếu' disabled
+                                   value="{% invoice_code_gen request|request_input_match:'id' %}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label>{% ph_text_name "to_name" %}</label>
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='{% ph_text_name "to_name" %}' disabled
+                                   value="{{invoice.to_address}}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label>Người tạo</label>
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='Người tạo'
+                                   value="{% ph_item_from_dict usercache invoice.user_id 'username' %}" disabled
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label>{% ph_text_name "created_at" %}</label>
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='{% ph_text_name "created_at" %}' disabled
+                                   value="{{ invoice.created_at|date:'Y-m-d' }} {{ invoice.created_at|time:'H:i' }}"
+                            >
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="gross_weight">{% ph_text_name "gross_weight" %}</label>
+                            {% fraction_filter invoice.gross_weight 1000 as invoice_gross_weight %}
+                            <input type="number"  class="form-control form-control-user2" id="gross_weight"
+                                   placeholder='{% ph_text_name "gross_weight" %}' name="gross_weight"
+                                   value="{{invoice_gross_weight}}" step="0.0001"
+                                   {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="volume">{% ph_text_name "volume" %}</label>
+                            <input type="number" class="form-control form-control-user2" id="volume"
+                                   placeholder='{% ph_text_name "volume" %}' name="volume"
+                                   value="{{ invoice.volume}}" step="0.001"
+                                   {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="volume">{% ph_text_name "invoice_amount" %}</label>
+                            <input type="text" class="form-control form-control-user2 currency" id="invoice_amount"
+                                   placeholder='{% ph_text_name "invoice_amount" %}' name="invoice_amount"
+                                   value="{{ invoice.invoice_amount|intcomma  }}"
+                                   {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label>Tổng tiền</label>
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='Tổng tiền'
+                                   value="{{ invoice.money_collect | intdot }}" disabled
+                            >
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="price_quotation">Đơn giá PVC theo Kg</label>
+                            <input type="text" class="form-control form-control-user2 currency" id="price_quotation"
+                                   placeholder='{% ph_text_name "price_quotation" %}' name="weight_charge"
+                                   value="{{ invoice.weight_charge | intdot }}" {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="oversized_charge">Đơn giá PVC theo m3</label>
+                            <input type="text" class="form-control form-control-user2 currency" id="oversized_charge"
+                                   placeholder='{% ph_text_name "price_quotation" %}' name="oversized_charge"
+                                   value="{{ invoice.oversized_charge |intcomma  }}" {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            {% fraction_filter invoice.entrusted_charge 1000 as invoice_entrusted_charge %}
+                            <label for="entrusted_charge">Đơn giá phí uỷ thác</label>
+                            <input type="number" class="form-control form-control-user2" id="entrusted_charge"
+                                   step="0.001"
+                                   placeholder='{% ph_text_name "price_quotation" %}' name="entrusted_charge"
+                                   value="{{ invoice_entrusted_charge }}" {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="vat">Thuế VAT:</label>
+                            <input type="number" class="form-control form-control-user2" id="vat"
+                                   step="0.01"
+                                   placeholder='Thuế VAT' name="vat"
+                                   value="{{ invoice.VAT }}" {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <label for="import_tax">Thuế nhập khẩu:</label>
+                            <input type="number" class="form-control form-control-user2" id="import_tax"
+                                   step="0.01"
+                                   placeholder='Thuế nhập khẩu' name="import_tax"
+                                   value="{{ invoice.import_tax }}" {% if invoice.payment_status != 0 %} disabled {% endif %}
+                            >
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        {% if invoice.payment_status == 0 %}
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block mt-2">
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                        {% endif %}
+
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <a class="btn btn-success btn-user2 btn-block mt-2"
+                                    href="{% url 'invoice:official_goods_print' %}?id={{invoice.id}}" target="_blank">
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                            </a>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <a class="btn btn-warning btn-user2 btn-block mt-2"
+                               href="{% url 'invoice:official_goods_export' %}?id={{invoice.id}}" target="_blank">
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name 3 %}
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <div class="row">
+                    <div class="col-sm-6">
+                        {% if invoice.payment_status == 0 %}
+                            <form class="user" id="frmAdd" action="{% url 'invoice:order_add' %}" method="post">
+                                <div class="form-group row">
+                                    <div class="mb-3 mb-sm-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="invoice_id" value="{{invoice.id}}">
+                                        <input type="text" class="form-control form-control-user2"
+                                            placeholder='{% ph_text_name "tracking_code" True %}' name="tracking_code" required>
+                                    </div>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "stt" %}</th>
+                            <th>{% ph_text_name "tracking_code" %}</th>
+                            <th>{% ph_text_name "gross_weight" %}</th>
+                            <th>{% ph_text_name "volume" %}</th>
+                            <th>Số kiện</th>
+                            <th>{% ph_text_name "status" %}</th>
+                            <th>Tiền cân nặng</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in orders %}
+                        <tr>
+                            <td></td>
+                            <td>
+                                {{ item.tracking_code }}
+                            </td>
+                            <td>
+                                {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                {{ gross_weight | intcomma }}
+                            </td>
+                            <td>
+                                {{ item.volume|default:'0' }}
+                            </td>
+                            <td>
+                                {{ item.number_of_packages }}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict statuscache item.status 'name' %}
+                            </td>
+                            <td>
+                                {% total_fee_filter item.gross_weight invoice.weight_charge as total_fee %}
+                                {{ total_fee | intcomma }}
+                            </td>
+                            <td>
+                                {% if invoice.payment_status == 0 %}
+                                <a href="javascript:;" class="text-danger remove-item" rel="{{ item.id }}"><i
+                                        class="fas fa-trash-alt"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 4 %}
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="5">Trạng thái</td>
+                            <td class="text-danger">
+                                {% ph_item_from_dict payment_status invoice.payment_status 'name' %}
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5">Tổng số cân nặng</td>
+                            <td>
+                                {% fraction_filter invoice.gross_weight 1000 as total_gross_weight %}
+                                {{ total_gross_weight | intcomma }} Kg
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5">Tiền cần thanh toán</td>
+                            <td class="text-success">{{ invoice.money_collect | intcomma }} Vnd</td>
+                            <td colspan="2"></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var invoice_id = {{invoice.id}};
+    var csrf_token = $('input[name="csrfmiddlewaretoken"]').val();
+</script>
+{% endif %}
+
+{% endblock %}

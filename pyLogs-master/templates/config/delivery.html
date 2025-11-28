@@ -1,0 +1,185 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/bs4-editable/css/bootstrap-editable.css' %}" rel="stylesheet">
+<script src="{% static 'sb2/bs4-editable/js/bootstrap-editable.min.js' %}"></script>
+{% endblock %}
+
+{% block footer %}
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/config/delivery.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-cogs"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+    <div class="btn-toolbar float-right">
+        <button type="button" class="btn btn-info mr-5" id="add_delivery">
+            <i class="fas fa-plus"></i>
+            {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+        </button>
+    </div>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                {% csrf_token %}
+                <form class="user" id="frmSearch" action="{% url 'config:delivery' %}" method="get">
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control" name="from_wh"
+                                    aria-label='{% ph_text_name "from_warehouse" %}'>
+                                <option value="">{% ph_text_name "from_warehouse" %}</option>
+                                    {% for key, val in warehousecn.items %}
+                                    <option value="{{val.id}}"
+                                        {% request_select_match request 'from_wh' val.id %}>{{val.name}}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control" name="to_wh"
+                                    aria-label='{% ph_text_name "to_warehouse" %}'>
+                                <option value="">{% ph_text_name "to_warehouse" %}</option>
+                                    {% for key, val in warehousevn.items %}
+                                    <option value="{{val.id}}"
+                                        {% request_select_match request 'to_wh' val.id %}>{{val.name}}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control" name="type_order"
+                                    aria-label='{% ph_text_name "type_order" %}'>
+                                <option value="">{% ph_text_name "type_order" %}</option>
+                                    {% for val in editable_type_order %}
+                                    <option value="{{val.value}}"
+                                        {% request_select_match request 'type_order' val.value %}>{{val.text}}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control" name="type_service"
+                                    aria-label='{% ph_text_name "type_service" %}'>
+                                <option value="">{% ph_text_name "type_service" %}</option>
+                                    {% for val in editable_type_service %}
+                                    <option value="{{val.value}}"
+                                        {% request_select_match request 'type_service' val.value %}>{{val.text}}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block">
+                                <i class="fas fa-search"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" style="clear: both">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "ID" %}</th>
+                            <th>{% ph_text_name "from_warehouse" %}</th>
+                            <th>{% ph_text_name "to_warehouse" %}</th>
+                            <th>{% ph_text_name "from_weight" %}</th>
+                            <th>{% ph_text_name "to_weight" %}</th>
+                            <th>{% ph_text_name "fee_vn" %}</th>
+                            <th>{% ph_text_name "type_service" %}</th>
+                            <th>{% ph_text_name "type_order" %}</th>
+                            <th>{% ph_text_name "action" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in deliveries %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>
+                                {% ph_item_from_dict warehouse item.from_wh 'name' %}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict warehouse item.to_wh 'name' %}
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "from_weight" %}' data-min="0" data-max="10000000"
+                                   data-name="from_weight" data-pk='{{ item.id }}' data-value='{{ item.from_weight }}'>{{ item.from_weight | intcomma }}</a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "to_weight" %}' data-min="0" data-max="10000000"
+                                   data-name="to_weight" data-pk='{{ item.id }}' data-value='{{ item.to_weight }}'>{{ item.to_weight | intcomma }}</a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "fee_vn" %}' data-min="0" data-max="10000000"
+                                   data-name="fee" data-pk='{{ item.id }}' data-value='{{ item.fee }}'>{{ item.fee | intcomma }}</a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable" data-type="select"
+                                   data-title='{% ph_text_name "type_service" %}'
+                                   data-name="type_service"
+                                   data-value='{{ item.type_service }}'
+                                   data-source='{{ editable_type_service }}'
+                                   data-pk='{{ item.id }}'>
+                                    {% ph_item_from_dict type_service item.type_service 'name' %}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable" data-type="select"
+                                   data-title='{% ph_text_name "type_order" %}'
+                                   data-name="type_order"
+                                   data-value='{{ item.type_order }}'
+                                   data-source='{{ editable_type_order }}'
+                                   data-pk='{{ item.id }}'>
+                                    {% ph_item_from_dict type_order item.type_order 'name' %}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="text-danger remove-item" rel="{{ item.id }}"><i
+                                        class="fas fa-trash-alt"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 3 %}
+                                </a>
+                            </td>
+
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="DeliveryModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+{% endblock %}

@@ -1,0 +1,286 @@
+{% load static %}
+<!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{% url 'orders:create' %}">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Le Phuong Logistics</div>
+            </a>
+
+            <!-- Heading -->
+            <div class="sidebar-heading">
+                Bưu kiện
+            </div>
+
+            <!--Bưu kiện chính ngạch-->
+            {% if request|is_permission:'official_goods:create,official_goods:list,official_goods:search,official_goods:imported-cnwh,official_goods:list_cnwh,official_goods:exported-cnwh,official_goods:imported-vnwh,official_goods:to-deliver,invoice:official_goods_list,official_goods:loci' %}
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseFive"
+                    aria-expanded="true" aria-controls="collapseFive">
+                    <i class="fas fa-box"></i>
+                    {% if request|is_customer %}
+                    <span>Quản lý đơn hàng VC</span>
+                    {% else %}
+                    <span>Bưu kiện chính ngạch</span>
+                    {% endif %}
+                </a>
+                <div id="collapseFive" class="collapse show" aria-labelledby="headingFive" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        {% if request|is_permission:'official_goods:create' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:create'}}" href="{% url 'official_goods:create' %}">Tạo bưu kiện CN</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:list' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:list'}}" href="{% url 'official_goods:list' %}">Danh sách bưu kiện CN</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:search_list' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:search_list'}}" href="{% url 'official_goods:search_list' %}">Tra cứu</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:search' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:search'}}" href="{% url 'official_goods:search' %}">Tra cứu chi tiết</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:imported-cnwh' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:imported-cnwh'}}" href="{% url 'official_goods:imported-cnwh' %}">Nhập kho Trung Quốc</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:list_cnwh' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:list_cnwh'}}" href="{% url 'official_goods:list_cnwh' %}">Quản lý bưu kiện</a>
+                        {% endif %}
+<!--                        {% if request|is_permission:'official_goods:exported-cnwh' %}-->
+<!--                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:exported-cnwh'}}" href="{% url 'official_goods:exported-cnwh' %}">Xuất kho Trung Quốc</a>-->
+<!--                        {% endif %}-->
+                        {% if request|is_permission:'official_goods:imported-vnwh' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:imported-vnwh'}}" href="{% url 'official_goods:imported-vnwh' %}">Nhập kho Việt Nam</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:to-deliver' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:to-deliver'}}" href="{% url 'official_goods:to-deliver' %}">Xuất kho Việt Nam</a>
+                        {% endif %}
+                        {% if request|is_permission:'invoice:official_goods_list' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'invoice:official_goods_list'}}" href="{% url 'invoice:official_goods_list' %}">Xuất phiếu đơn hàng</a>
+                        {% endif %}
+                        {% if request|is_permission:'official_goods:loci' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'official_goods:loci'}}" href="{% url 'official_goods:loci' %}">Bưu kiện không tên</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endif %}
+
+            <!-- Nav Item - Pages Collapse Menu -->
+            {% if request|is_permission:'config:warehouse,config:index,config:delivery,config:purchasefee,config:tallyfee,config:payonbehalffee,config:bank,:users,:customers' %}
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseOne"
+                    aria-expanded="true" aria-controls="collapseOne">
+                    <i class="fas fa-box"></i>
+                    <span>Cài đặt</span>
+                </a>
+                <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        {% if request|is_permission:'config:warehouse,config:index,config:delivery,config:purchasefee,config:tallyfee,config:payonbehalffee,config:bank' %}
+                            <h6 class="collapse-header">Cấu hình:</h6>
+                            {% if request|is_permission:'config:warehouse' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:warehouse'}}" href="{% url 'config:warehouse' %}">Kho vận chuyển</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:index' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:index'}}" href="{% url 'config:index' %}">Tỉ giá - Hoa hồng</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:delivery' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:delivery'}}" href="{% url 'config:delivery' %}">Phí TQ - VN</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:purchasefee' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:purchasefee'}}" href="{% url 'config:purchasefee' %}">Phí dịch vụ mua hàng</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:tallyfee' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:tallyfee'}}" href="{% url 'config:tallyfee' %}">Phí kiểm đếm</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:payonbehalffee' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:payonbehalffee'}}" href="{% url 'config:payonbehalffee' %}">Phí thanh toán hộ</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:bank' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:bank'}}" href="{% url 'config:bank' %}">Danh sách ngân hàng</a>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if request|is_permission:':users' %}
+                            <h6 class="collapse-header">Nhân viên:</h6>
+                            <a class="collapse-item {{request.resolver_match|resolver_match:':users'}}" href="{% url 'users' %}">Danh sách nhân viên</a>
+                        {% endif %}
+
+                        {% if request|is_permission:':customers,config:cash_in,config:cash_out' %}
+                            <h6 class="collapse-header">Khách hàng:</h6>
+                            {% if request|is_permission:':customers' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:':customers'}}" href="{% url 'customers' %}">Danh sách khách hàng</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:cash_in' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:cash_in'}}" href="{% url 'config:cash_in' %}">Danh sách nạp tiền</a>
+                            {% endif %}
+                            {% if request|is_permission:'config:cash_out' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'config:cash_out'}}" href="{% url 'config:cash_out' %}">Danh sách rút tiền</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endif %}
+
+<!--            Bưu kiện thương mại điện tử, cont-->
+            {% if request|is_permission:'orders:create,orders:cont-create,orders:imported-cnwh,orders:imported-vnwh,orders:to-deliver,orders:customer-update,orders:list,invoice:list' %}
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseTwo"
+                    aria-expanded="true" aria-controls="collapseTwo">
+                    <i class="fas fa-box"></i>
+                    <span>Đơn hàng ký gửi</span>
+                </a>
+                <div id="collapseTwo" class="collapse show" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        {% if request|is_permission:'orders:create,orders:cont-create' %}
+                            <h6 class="collapse-header">Khai báo đơn hàng ký gửi:</h6>
+                            {% if request|is_permission:'orders:create' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:create'}}" href="{% url 'orders:create' %}">Bưu kiện TMĐT</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'orders:cont-create' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:cont-create'}}" href="{% url 'orders:cont-create' %}">Bưu kiện xếp Cont</a>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if request|is_permission:'orders:imported-cnwh,orders:imported-vnwh,orders:to-deliver,orders:customer-update,orders:list,invoice:list' %}
+                            <h6 class="collapse-header">Đơn hàng:</h6>
+                            {% if request|is_permission:'orders:imported-cnwh' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:imported-cnwh'}}" href="{% url 'orders:imported-cnwh' %}">Nhập kho TQ</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'orders:imported-vnwh' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:imported-vnwh'}}" href="{% url 'orders:imported-vnwh' %}">Nhập kho VN</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'orders:to-deliver' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:to-deliver'}}" href="{% url 'orders:to-deliver' %}">Xuất trả khách</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'invoice:list' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'invoice:list'}}" href="{% url 'invoice:list' %}">Phiếu xuất</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'orders:customer-update' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:customer-update'}}" href="{% url 'orders:customer-update' %}">Gán kiện cho khách</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'orders:list' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:list'}}" href="{% url 'orders:list' %}">Danh sách bưu kiện</a>
+                            {% endif %}
+
+                            {% if request|is_permission:'orders:loci' %}
+                                <a class="collapse-item {{request.resolver_match|resolver_match:'orders:loci'}}" href="{% url 'orders:loci' %}">Bưu kiện không tên</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endif %}
+
+            {% if request|is_permission:'orders:bag-create,bags:list' %}
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseThree"
+                    aria-expanded="true" aria-controls="collapseThree">
+                    <i class="fas fa-box"></i>
+                    <span>Bao hàng ký gửi</span>
+                </a>
+                <div id="collapseThree" class="collapse show" aria-labelledby="headingThree" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <h6 class="collapse-header">Bao hàng:</h6>
+                        {% if request|is_permission:'orders:bag-create' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'orders:bag-create'}}" href="{% url 'orders:bag-create' %}">Đóng bao : 打包</a>
+                        {% endif %}
+                        {% if request|is_permission:'bags:list' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'bags:list'}}" href="{% url 'bags:list' %}">Bao hàng : 包货</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endif %}
+
+            {% if request|is_permission:'official_goods:search_taobao' %}
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseSix"
+                    aria-expanded="true" aria-controls="collapseSix">
+                    <i class="fas fa-box"></i>
+                    <span>Tìm kiếm</span>
+                </a>
+                <div id="collapseSix" class="collapse show" aria-labelledby="headingSix" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        {% if request|is_permission:'official_goods:search_taobao' %}
+                            <a class="collapse-item" href="{% url 'official_goods:search_taobao' %}">Tìm theo từ khóa <br />(Link đến taobao và 1688)</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endif %}
+
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseSeven"
+                    aria-expanded="true" aria-controls="collapseSeven">
+                    <i class="fas fa-box"></i>
+                    <span>Quản lý chung</span>
+                </a>
+                <div id="collapseSeven" class="collapse show" aria-labelledby="headingSeven" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        {% if request|is_permission:'official_goods:search_taobao' %}
+                        <a class="collapse-item" href="https://phlogistics.vn/" target="_blank">Bài viết</a>
+                        {% endif %}
+                        <a class="collapse-item" href="{% url 'profile' %}">Thông tin tài khoản</a>
+                    </div>
+                </div>
+            </li>
+
+            {% if request|is_permission:'statistic:cash,statistic:amount,statistic:transaction,statistic:warehouse,statistic:inventory,statistic:consignment,statistic:sale,statistic:wh_staff' %}
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-toggle="collapse" data-target="#collapseFour"
+                    aria-expanded="true" aria-controls="collapseFour">
+                    <i class="fas fa-box"></i>
+                    <span>Báo cáo</span>
+                </a>
+                <div id="collapseFour" class="collapse show" aria-labelledby="headingFour" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        {% if request|is_permission:'statistic:cash' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:cash'}}" href="{% url 'statistic:cash' %}">Nạp tiền - Rút tiền</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:amount' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:amount'}}" href="{% url 'statistic:amount' %}">Số dư</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:transaction' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:transaction'}}" href="{% url 'statistic:transaction' %}">Giao dịch</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:warehouse' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:warehouse'}}" href="{% url 'statistic:warehouse' %}">Kho</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:inventory' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:inventory'}}" href="{% url 'statistic:inventory' %}">Hàng tồn kho</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:consignment' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:consignment'}}" href="{% url 'statistic:consignment' %}">Khách hàng ký gửi</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:official-goods-consignment' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:official-goods-consignment'}}" href="{% url 'statistic:official-goods-consignment' %}">Khách hàng chính ngạch</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:sale' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:sale'}}" href="{% url 'statistic:sale' %}">Nhân viên kinh doanh</a>
+                        {% endif %}
+                        {% if request|is_permission:'statistic:wh_staff' %}
+                            <a class="collapse-item {{request.resolver_match|resolver_match:'statistic:wh_staff'}}" href="{% url 'statistic:wh_staff' %}">Nhân viên kho VN</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endif %}
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler (Sidebar) -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+        <!-- End of Sidebar -->

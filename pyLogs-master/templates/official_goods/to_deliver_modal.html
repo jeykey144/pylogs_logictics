@@ -1,0 +1,85 @@
+{% load humanize %}
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalLabel"><i class="fas fa-truck-loading"></i> Cấu hình xuất kho</h5>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+
+        <form class="user" id="frmCreateDeliver" action="{% url 'orders:to-deliver' %}" method="post">
+            <div class="modal-body">
+                {% csrf_token %}
+                <input name="list_id" value="{{ data.list_id }}" type="hidden">
+                <div class="form-group row">
+                    <div class="col-sm-12 mb-3 mb-sm-0">
+                        <label>Người nhận:</label>
+                        <input type="text" class="form-control form-control-user2"
+                               placeholder='Người nhận' name="to_address"
+                               value="{{ data.to_address }}"
+                               required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Tổng cân nặng(Kg):</label>
+                        <input type="number" class="form-control form-control-user2" value="{{ data.gross_weight }}"
+                               step="0.001" placeholder='Tổng cân nặng' name="gross_weight" required>
+                    </div>
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Đơn giá phí vận chuyển theo Kg(Vnd):</label>
+                        <input type="text" class="form-control form-control-user2 currency"
+                               value="{{ data.delivery_freight | intdot }}"
+                               placeholder='Đơn giá' name="delivery_freight" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Thể tích(m3):</label>
+                        <input type="number" class="form-control form-control-user2" value="{{ data.volume }}"
+                               step="0.001" placeholder='Thể tích' name="volume" required>
+                    </div>
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Đơn giá phí vận chuyển theo thể tích(Vnd):</label>
+                        <input type="text" class="form-control form-control-user2 currency"
+                               value="{{ data.oversized_freight | intdot }}"
+                               placeholder='Đơn giá' name="oversized_freight" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Giá trị(Vnd):</label>
+                        <input type="text" class="form-control form-control-user2 currency" value="{{ data.invoice_amount|intdot }}"
+                               placeholder='Giá Trị' name="invoice_amount" required>
+                    </div>
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Đơn giá phí uỷ thác(%):</label>
+                        {% multiplication_filter data.entrusted_freight 100 as entrusted_freight %}
+                        <input type="number" class="form-control form-control-user2" step="0.1"
+                               value="{{ entrusted_freight }}"
+                               placeholder='Đơn giá' name="entrusted_freight" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Thuế VAT(%):</label>
+                        {% multiplication_filter data.vat 100 as vat %}
+                        <input type="number" class="form-control form-control-user2" value="{{ vat }}"
+                               step="0.1" placeholder='Thuế VAT' name="vat" required>
+                    </div>
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label>Thuế nhập khẩu(%):</label>
+                        {% multiplication_filter data.import_tax 100 as import_tax %}
+                        <input type="number" class="form-control form-control-user2" value="{{ import_tax }}"
+                               step="0.1" placeholder='Thuế VAT' name="import_tax" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Xuất kho</button>
+            </div>
+        </form>
+    </div>
+</div>

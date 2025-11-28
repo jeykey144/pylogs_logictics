@@ -1,0 +1,209 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<!-- Page level custom scripts -->
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"> <i class="fas fa-boxes"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <!-- Card Body -->
+            <div class="card-body">
+                <form class="user" id="frmCreate" action="{% url 'official_goods:search' %}" method="get">
+                    <div class="form-group row">
+                        <div class="col-sm-4 mb-3 mb-sm-0">
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='{% ph_text_name "tracking_code" %}' name="tracking_code"
+                                   value="{{request|request_input_match:'tracking_code'}}"
+                            >
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block mt-2"><i
+                                    class="fas fa-search"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if order %}
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 font-weight-bold text-primary">{{order.tracking_code}} - {{order.customer_code}} - {% ph_item_from_dict status_cache order.status 'name' %}</h1>
+                </div>
+
+                <div class="row">
+                    <!-- Earnings (Monthly) Card Example -->
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-primary shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                            Cân nặng(kg)</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                            {% fraction_filter order.gross_weight 1000 as gross_weight %}
+                                            {{ gross_weight | intcomma }}
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-balance-scale fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Earnings (Annual) Card Example -->
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-success shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                            Thể tích(CBM)</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ order.volume | intcomma }}</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-box fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Card Example -->
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-info shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Số kiện
+                                        </div>
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col-auto">
+                                                <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">{{ order.number_of_packages | intcomma }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Requests Card Example -->
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-warning shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                            Số lượng</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ order.total_quantity | intcomma }}</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-list-olfa-2x text-gray-300"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <!-- Project Card Example -->
+                        <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Thông tin bưu kiện</h6>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="small"><span class="font-weight-bold">Mã vận đơn phụ</span>
+                                <span class="float-right">{{ order.sub_tracking_code }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">{% ph_text_name "product_name" %}</span>
+                                <span class="float-right">{{ order.product_name }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Tên yêu cầu xuất hóa đơn</span>
+                                <span class="float-right">{{ order.invoice_product_name }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Giá xuất hóa đơn (vnd)</span>
+                                <span class="float-right">{{ order.invoice_amount | intcomma }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Địa chỉ trả hàng</span>
+                                <span class="float-right">{{ order.to_address }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thời gian tạo</span>
+                                <span class="float-right">{{ order.created_at|date:'Y-m-d' }} {{ order.created_at|time:'H:i' }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thời gian nhập kho TQ</span>
+                                <span class="float-right">{{ order.imported_cn_wh_at|date:'Y-m-d' }} {{ order.imported_cn_wh_at|time:'H:i' }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thời gian làm thủ tục Thông Quan</span>
+                                <span class="float-right">{{ order.exported_cn_wh_at|date:'Y-m-d' }} {{ order.exported_cn_wh_at|time:'H:i' }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thời gian hàng về Kho Hà Nội</span>
+                                <span class="float-right">{{ order.imported_vn_wh_at|date:'Y-m-d' }} {{ order.imported_vn_wh_at|time:'H:i' }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thời gian trả hàng</span>
+                                <span class="float-right">{{ order.exported_vn_wh_at|date:'Y-m-d' }} {{ order.exported_vn_wh_at|time:'H:i' }}</span></h4>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="col-lg-6 mb-4">
+                        <!-- Project Card Example -->
+                        <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Thông tin sản phẩm</h6>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="small"><span class="font-weight-bold">Link sản phẩm</span>
+                                <a class="float-right" href="{{ order.product_url }}">Link</a></h4>
+                            <h4 class="small"><span class="font-weight-bold">Chất liệu</span>
+                                <span class="float-right">{{ order.material }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Đơn vị sản phẩm (chiếc/ bộ/túi...)</span>
+                                <span class="float-right">{{ order.item_unit }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Điện áp (V), công suất (W) , Ma (cường độ dòng điện)</span>
+                                <span class="float-right">{{ order.voltage }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Hiệu/ Nhà sản xuất</span>
+                                <span class="float-right">{{ order.manufacturer }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Mô tả sản phẩm</span>
+                                <span class="float-right">{{ order.description }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thuế VAT(%)</span>
+                                {% multiplication_filter order.VAT 100 as vat %}
+                                <span class="float-right">{{ vat }}</span></h4>
+                            <h4 class="small"><span class="font-weight-bold">Thuế nhập khẩu(%)</span>
+                                {% multiplication_filter order.import_tax 100 as import_tax %}
+                                <span class="float-right">{{ import_tax }}</span></h4>
+                            <br /><br /><br />
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

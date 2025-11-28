@@ -1,0 +1,242 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+
+<link href="{% static 'sb2/datetimepicker/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/bs4-editable/css/bootstrap-editable.css' %}" rel="stylesheet">
+<script src="{% static 'sb2/bs4-editable/js/bootstrap-editable.min.js' %}"></script>
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<script src="{% static 'sb2/datetimepicker/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script src="{% static 'sb2/js/official_goods/list-cnwh.js' %}"></script>
+<!-- Page level custom scripts -->
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"> <i class="fas fa-boxes"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmCreate" action="{% url 'official_goods:list_cnwh' %}" method="get">
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label>Mã bưu kiện</label>
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "tracking_code" %}' name="tracking_code"
+                                       value="{{request|request_input_match:'tracking_code'}}"
+                                >
+                            </div>
+
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <label>{% ph_text_name "status" %}</label>
+                                <select class="form-control select2" style="width: 100%" name="status"
+                                        aria-label='{% ph_text_name "status" %}'>
+                                    <option value="">{% ph_text_name "status" %}</option>
+<!--                                    <option value="6" {% request_select_match request 'status' 6 %}>-->
+<!--                                        Nhập kho TQ-->
+<!--                                    </option>-->
+<!--                                    <option value="7" {% request_select_match request 'status' 7 %}>-->
+<!--                                        Xuất kho TQ-->
+<!--                                    </option>-->
+                                    <option value="2,6" {% request_select_match request 'status' '2,6' %} >Kho TQ quét mã vận đơn: Nhập kho Trung quốc</option>
+                                    <option value="3,7" {% request_select_match request 'status' '3,7' %} >Khai báo bưu kiện chính ngạch và bấm xuất kho: Đang trong quá trình thông quan</option>
+                                    <option value="4,5" {% request_select_match request 'status' '4,5' %} >Scan nhập kho VN: Nhập kho Việt Nam</option>
+                                    <option value="8,9" {% request_select_match request 'status' '8,9' %} >Đã trả khách</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <label for="from_date">{% ph_text_name "from_date" %}:</label>
+                                <div class="input-group date" id="from_date">
+                                    {% now 'Y-m-01 00:00:00' as from_date %}
+                                    {% now 'Y-m-d 23:59:59' as to_date %}
+                                    <input type="text"
+                                           value="{% request_datetime_match request 'from_date' from_date %}"
+                                           class="form-control"
+                                           name="from_date" required/>
+                                    <div class="input-group-addon input-group-append">
+                                        <div class="input-group-text">
+                                            <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <label for="to_date">{% ph_text_name "to_date" %}:</label>
+                                <div class="input-group date" id="to_date">
+                                    <input type="text" value="{% request_datetime_match request 'to_date' to_date %}"
+                                           class="form-control"
+                                           name="to_date" required/>
+                                    <div class="input-group-addon input-group-append">
+                                        <div class="input-group-text">
+                                            <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <label for="customer_code">{% ph_text_name "customer_code" %}</label>
+                                <select class="form-control select2" name="customer_code" id="customer_code"
+                                        aria-label='{% ph_text_name "customer_code" %}'>
+                                    <option value="">{% ph_text_name "customer_code" %}</option>
+                                    {% for key, val in customercache.items %}
+                                    <option value="{{key}}" {% request_select_match request 'customer_code' key %}> {{key}} - {{val.username}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="submit" class="btn btn-primary btn-user2 btn-block mt-2"><i
+                                        class="fas fa-search"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                                </button>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="button" class="btn btn-warning btn-user2 btn-block mt-2" id="export_excel">
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                                </button>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="button" class="btn btn-success btn-user2 btn-block mt-2" id="orders_print">
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 4 %}
+                                </button>
+                            </div>
+
+                            {% if request|is_permission:'official_goods:update-exported-cnwh' %}
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="button" class="btn btn-warning btn-user2 btn-block mt-2" id="orders_export">
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 6 %}
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% csrf_token %}
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="tableCheckAll">
+                                    <label class="form-check-label" for="tableCheckAll">ID
+                                    </label>
+                                </div>
+                            </th>
+                            <th>{% ph_text_name "tracking_code" %}<br />Mã KH<br />Thời gian tạo</th>
+                            <th>{% ph_text_name "to_address" %}</th>
+                            <th>{% ph_text_name "product_name" %}<br />Tên xuất hoá đơn<br />Giá xuất hoá đơn</th>
+                            <th>Chất liệu / Điện áp / Đơn vị / Nhà SX</th>
+                            <th>Cân nặng / {% ph_text_name "volume" %} / Số kiện / Số lượng / Vat</th>
+                            <th>{% ph_text_name "status" %}</th>
+                            <th style="width: 11%;">{% ph_text_name "action" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in data %}
+                        <tr rel="{{ item.id }}">
+                            <td>
+                                {{ item.id }}
+                            </td>
+                            <td>
+                                <a href="/official-goods/print/?id={{ item.id }}" target="_blank">
+                                    <i class="fa fa-print"></i> {{ item.tracking_code }} <br />
+                                    {{ item.sys_tracking_code }}
+                                </a> <br />
+                                {{ item.customer_code|default:'' }} <br />
+                                {% if item.product_url %}
+                                    <a href="{{item.product_url}}" target="_blank">Link sp</a> <br />
+                                {% endif %}
+                                {{ item.created_at|date:'Y-m-d' }} {{ item.created_at|time:'H:i' }}
+                            </td>
+                            <td>
+                                {{ item.to_address }}
+                            </td>
+                            <td>
+                                {{ item.product_name }}<br />{{ item.invoice_product_name|default:'' }}<br />{{ item.invoice_amount | intcomma }} vnd
+                            </td>
+                            <td>
+                                {{ item.material }} / {{ item.voltage }} / {{ item.item_unit }} / {{ item.manufacturer }}
+                            </td>
+                            <td>
+                                {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                {{ gross_weight | intcomma }} / {{ item.volume | intcomma }} / {{ item.number_of_packages | intcomma }} / {{ item.total_quantity | intcomma }} / {{ item.VAT|default:'' }}
+<!--                                <a href="javascript:;" class="editable" data-type="text"-->
+<!--                                   data-title='{% ph_text_name "invoice_product_name" %}'-->
+<!--                                   data-name="invoice_product_name" data-pk='{{ item.id }}' data-value='{{ item.invoice_product_name }}'>{{ item.invoice_product_name }}</a>-->
+<!--                                <br />-->
+<!--                                <a href="javascript:;" class="editable" data-type="number"-->
+<!--                                   data-title='{% ph_text_name "total_quantity" %}'-->
+<!--                                   data-name="total_quantity" data-pk='{{ item.id }}' data-value='{{ item.total_quantity }}'>{{ item.total_quantity }}</a>-->
+<!--                                <br />-->
+<!--                                <a href="javascript:;" class="editable" data-type="number"-->
+<!--                                   data-title='{% ph_text_name "invoice_amount" %}'-->
+<!--                                   data-name="invoice_amount" data-pk='{{ item.id }}' data-value='{{ item.invoice_amount }}'>{{ item.invoice_amount }}</a>-->
+<!--                                <br />-->
+<!--                                <a href="javascript:;" class="editable" data-type="text"-->
+<!--                                   data-title='{% ph_text_name "item_unit" %}'-->
+<!--                                   data-name="item_unit" data-pk='{{ item.id }}' data-value='{{ item.item_unit }}'>{{ item.item_unit }}</a>-->
+                            </td>
+                            <td>
+                                {% ph_item_from_dict status_cache item.status 'name' %}
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="text-danger remove-item" rel="{{ item.id }}"><i
+                                        class="fas fa-trash-alt"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 3 %}
+                                </a> <br />
+
+                                {% if request|is_permission:'official_goods:get_cnwh_modal' %}
+                                <a href="javascript:;" class="text-warning edit-item" rel="{{ item.id }}"><i class="fas fa-wrench"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 5 %}
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="EditOfficialGoodsModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+{% endblock %}

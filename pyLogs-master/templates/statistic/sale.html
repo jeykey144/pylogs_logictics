@@ -1,0 +1,123 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datetimepicker/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/datetimepicker/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script src="{% static 'sb2/js/statistic/sale.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-warehouse"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form class="user" id="frmSearch" action="{% url 'statistic:sale' %}" method="get">
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <label for="from_date">{% ph_text_name "from_date" %}:</label>
+                            <div class="input-group date" id="from_date">
+                                {% now 'Y-m-01 00:00:00' as from_date %}
+                                {% now 'Y-m-d 23:59:59' as to_date %}
+                                <input type="text"
+                                       value="{% request_datetime_match request 'from_date' from_date %}"
+                                       class="form-control"
+                                       name="from_date" required/>
+                                <div class="input-group-addon input-group-append">
+                                    <div class="input-group-text">
+                                        <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <label for="to_date">{% ph_text_name "to_date" %}:</label>
+                            <div class="input-group date" id="to_date">
+                                <input type="text" value="{% request_datetime_match request 'to_date' to_date %}"
+                                       class="form-control"
+                                       name="to_date" required/>
+                                <div class="input-group-addon input-group-append">
+                                    <div class="input-group-text">
+                                        <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block">
+                                <i class="fas fa-search"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>
+                                STT
+                            </th>
+                            <th>Tài khoản</th>
+                            <th>Số dư</th>
+                            <th>Tổng phí dịch vụ</th>
+                            <th>Tổng cân nặng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in order_data %}
+                        <tr rel="{{ item.id }}">
+                            <td></td>
+                            <td>{{ item.username }}</td>
+                            <td>{{ item.amount | intcomma }}</td>
+                            <td>{{ item.total_fee | intcomma }}</td>
+                            <td>
+                                {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                {{ gross_weight | intcomma }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+</script>
+{% endblock %}

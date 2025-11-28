@@ -1,0 +1,170 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/official_goods/to_deliver.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-truck-loading"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmGet" action="{% url 'official_goods:to-deliver' %}" method="get">
+                        <div class="form-group row">
+                            <div class="col-sm-4 mb-3 mb-sm-0">
+                                <select class="form-control select2" name="customer_code" required
+                                        aria-label='{% ph_text_name "customer_code" %}'>
+                                    <option value="">{% ph_text_name "customer_code" %}</option>
+                                    {% for key, val in customers.items %}
+                                    {% if val.customer_code %}
+                                    <option value="{{val.customer_code}}"
+                                            {% request_select_match request 'customer_code' val.customer_code %} >
+                                    {{val.customer_code}} - {{val.username}}
+                                    </option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="submit" class="btn btn-danger btn-user2 btn-block mt-2">
+                                    <i class="fas fa-people-carry"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <form class="user" id="frmCreate" action="{% url 'orders:to-deliver' %}" method="post">
+                        {% csrf_token %}
+                        <div class="form-group row">
+                            <div class="col-sm-4 mb-3 mb-sm-0">
+                                <input type="text" class="form-control form-control-user2" required
+                                       placeholder='{% ph_text_name "tracking_code"%}' name="tracking_code">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            {% ph_label_name request.resolver_match|full_resolver_match_name %}:
+                            <span class="h4" id="total_item">
+                                {% if data %}
+                                    {{ data|length }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </span></h6>
+                    </div>
+                    <div class="col-sm-7">
+                        <h6 class="m-0 font-weight-bold text-primary text-right">
+                            {% ph_label_name request.resolver_match|full_resolver_match_name 2 %}:
+                            <span class="h4" id="total_checked">0</span></h6>
+                    </div>
+                </div>
+                {% if data %}
+                <div class="row">
+                    <div class="col-sm-3">
+                        <button type="button" class="btn btn-danger btn-user2 btn-block mt-2" id="export_all">
+                            <i class="fas fa-file-export"></i>
+                            {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="tableCheckAll">
+                                    <label class="form-check-label" for="tableCheckAll">
+                                        ID
+                                    </label>
+                                </div>
+                            </th>
+                            <th>{% ph_text_name "tracking_code" %}</th>
+                            <th>{% ph_text_name "gross_weight" %} / {% ph_text_name "volume" %}</th>
+                            <th>{% ph_text_name "number_of_packages" %}</th>
+                            <th>{% ph_text_name "status" %}</th>
+                            <th>{% ph_text_name "action" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in data %}
+                        <tr rel="{{ item.id }}" tracking_data="{{ item.tracking_code }}">
+                            <td>
+                                {{ item.id }}
+                            </td>
+                            <td>
+                                <code>{{ item.tracking_code }}</code> <br/>
+                            </td>
+                            <td>
+                                {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                {{ gross_weight | intcomma }} / {{ item.volume }}
+                            </td>
+                            <td>
+                                {{ item.number_of_packages }}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict order_status item.status 'name' %}
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="text-danger remove-item" rel="{{ item.id }}"><i
+                                        class="fas fa-trash-alt"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 3 %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ToDeliverModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+<script>
+    var total_item = {{ data|length }};
+</script>
+{% endblock %}

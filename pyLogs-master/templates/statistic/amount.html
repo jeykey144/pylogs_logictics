@@ -1,0 +1,178 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datetimepicker/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<script src="{% static 'sb2/datetimepicker/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script src="{% static 'sb2/chart/chart.js' %}"></script>
+<script src="{% static 'sb2/js/statistic/amount.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="far fa-money-bill-alt"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="chart-area">
+                    <canvas id="myAreaChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form class="user" id="frmSearch" action="{% url 'statistic:amount' %}" method="get">
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control select2" name="merchant_id"
+                                    aria-label='{% ph_text_name "customer_code" %}'>
+                                <option value="">{% ph_text_name "customer_code" %}</option>
+                                {% for key, val in customers.items %}
+                                {% if val.customer_code %}
+                                <option value="{{val.id}}"
+                                        {% request_select_match request 'merchant_id' val.id %} >
+                                {{val.customer_code}} - {{val.username}}
+                                </option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control select2" name="user_id"
+                                    aria-label='Nhân viên'>
+                                <option value="">Nhân viên</option>
+                                {% for key, val in users.items %}
+                                <option value="{{val.id}}"
+                                        {% request_select_match request 'user_id' val.id %} >
+                                    {{val.username}}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='Số dư từ' name="from_amount">
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='Số dư đến' name="to_amount">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block">
+                                <i class="fas fa-search"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "ID" %}</th>
+                            <th>username</th>
+                            <th>Số dư</th>
+                            <th>Quyền hạn</th>
+                            <th>NV Kinh doanh</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in balance %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>
+                                {% ph_item_from_dict alluser item.user_id 'username' %}
+                            </td>
+                            <td>
+                                {{ item.amount | intcomma }}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict alluser item.user_id 'is_staff' as is_staff %}
+                                {% if is_staff %}
+                                    {% ph_item_from_dict alluser item.user_id 'privilege_id' as privilege_id %}
+                                    {% ph_item_from_dict privileges privilege_id 'name' %}
+                                {% else %}
+                                    Khách hàng
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict alluser item.user_id 'manager_id' as manager_id %}
+                                {% ph_item_from_dict alluser manager_id 'username' %}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict alluser item.user_id 'is_active' as is_active %}
+                                {% if is_active %}
+                                    <span class="badge badge-success">
+                                        Đang hoạt động
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-warning">
+                                        Ngừng hoạt động
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ item.created_at|date:'Y-m-d' }} {{ item.created_at|time:'H:i' }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="AmountModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+</div>
+<script>
+    var data1 = {{data1}};
+    var data2 = {{data2}};
+    var data3 = {{data3}};
+    var data4 = {{data3}};
+</script>
+{% endblock %}

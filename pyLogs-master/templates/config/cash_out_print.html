@@ -1,0 +1,155 @@
+{% extends "layouts/print_backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+{% endblock %}
+
+{% block footer %}
+{% endblock %}
+
+{% block main %}
+    <style type="text/css">
+        .main_container {
+            width: 21cm;
+			margin: 0 auto;
+			padding: 10px 20px;
+			box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+			font-weight: 400;
+        }
+
+        .table.sub-form {
+            margin: 0px;
+        }
+
+        .container {
+            margin: 0 auto;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .table.main-form > tbody > tr > td {
+            padding: 2px 5px 0px 5px !important;
+            border: 2px solid #c0c1c4;
+        }
+
+        .table.main-form > tbody > tr > td > .table td {
+            padding: 0px !important;
+            border: none;
+        }
+
+        .table-bordered {
+            border: 1px solid #dee2e6
+        }
+
+        .no-margin {
+            margin: 0px !important;
+        }
+
+        td span {
+            line-height: 20px;
+        }
+
+        .btn-print {
+            position: fixed;
+            top: 25%;
+            right: 0;
+        }
+
+        .break-word{
+            word-wrap:break-word;
+        }
+
+        @media print {
+            .hidden-print{display:none!important}
+
+            .logo {
+                height: 20px !important;
+            }
+
+            p {
+                margin-bottom: 0px !important;
+            }
+
+            .pagebreak {
+                page-break-before: always;
+            }
+        }
+    </style>
+    {% load static %}
+    {% if message %}
+        <div class="alert alert-danger" role="alert">
+            {{ message }}
+        </div>
+    {% else %}
+        <div class="main_container text-left">
+            {% if cash_out %}
+                <div class="row">
+                    <div class="col-sm-6">
+                        <strong>Lê Phương Logistics</strong> <br />
+                        <strong>Hà Nội</strong>
+                    </div>
+                    <div class="col-sm-6 text-right">
+                        <strong>Mẫu số 01 - TT</strong> <br/>
+                        <strong>(Ban hành theo Thông tư số 133/2016/TT-<br/> BTC ngày 26/8/2016 của Bộ Tài chính)</strong>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                        <span class="h2 mb-0">PHIẾU CHI</span> <br />
+                        <span class="pt-1">{% Ngay_thang_nam None %}</span>
+                    </div>
+                </div>
+                <br /><br />
+                <div class="row">
+                    <div class="col-sm-12 dots-fill">
+                        <p class="dots-after">
+                            Họ và tên người nhận tiền:
+                        </p>
+                        <p class="dots-after">Địa chỉ:</p>
+                        <p class="dots-after">Lý do chi:</p>
+                        <p>Số tiền: &nbsp;&nbsp;&nbsp;&nbsp;{{cash_out.amount | intcomma}} VNĐ</p>
+                        <p class="dots-after">Bằng chữ:</p>
+                        <p class="dots-after">
+                            Kèm theo:
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3 text-center">
+                        <p>
+                            <strong>Giám đốc</strong> <br />
+                            (Ký, họ tên, đóng dấu)<br /><br /><br /><br />
+                        </p>
+                    </div>
+                    <div class="col-sm-3 text-center">
+                        <p><strong>Kế toán trưởng</strong> <br />
+                            (Ký, họ tên)
+                        </p>
+                    </div>
+                    <div class="col-sm-3 text-center">
+                        <p><strong>Người nộp tiền</strong> <br />
+                            (Ký, họ tên)
+                        </p>
+                    </div>
+                    <div class="col-sm-3 text-center">
+                        <p><strong>Thủ quỹ</strong> <br />
+                            (Ký, họ tên)
+                        </p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-danger" role="alert">
+                    Không có dữ liệu
+                </div>
+            {% endif %}
+        </div>
+        {% if cash_out %}
+            <div class="btn-group-vertical btn-print hidden-print">
+                <button class="btn btn-info" onclick="window.print();"><i class="fa fa-print"></i> In Phiếu</button>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

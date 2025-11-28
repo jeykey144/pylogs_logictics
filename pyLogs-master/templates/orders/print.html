@@ -1,0 +1,162 @@
+{% extends "layouts/print_backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+{% endblock %}
+
+{% block footer %}
+{% endblock %}
+
+{% block main %}
+    <style type="text/css">
+        .table.main-form {
+            margin: 0px;
+            width: 100mm;
+            height: 180mm;
+        }
+
+        .table.sub-form {
+            margin: 0px;
+        }
+
+        .container {
+            margin: 0 auto;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .table.main-form > tbody > tr > td {
+            padding: 2px 5px 0px 5px !important;
+            border: 2px solid #c0c1c4;
+        }
+
+        .table.main-form > tbody > tr > td > .table td {
+            padding: 0px !important;
+            border: none;
+        }
+
+        .table-bordered {
+            border: 1px solid #dee2e6
+        }
+
+        .no-margin {
+            margin: 0px !important;
+        }
+
+        td span {
+            line-height: 20px;
+        }
+
+        .btn-print {
+            position: fixed;
+            top: 25%;
+            right: 0;
+        }
+
+        .break-word{
+            word-wrap:break-word;
+        }
+
+        @media print {
+            .hidden-print{display:none!important}
+
+            .logo {
+                height: 20px !important;
+            }
+
+            p {
+                margin-bottom: 0px !important;
+            }
+
+            .pagebreak {
+                page-break-before: always;
+            }
+        }
+    </style>
+    {% load static %}
+    {% if message %}
+        <div class="alert alert-danger" role="alert">
+            {{ message }}
+        </div>
+        {% else %}
+        {% for item in orders %}
+        <table class="table table-bordered main-form" class="no-margin">
+            <tr>
+                <td colspan="2">
+                    <center>
+                        {% ph_barcode item.tracking_code_vi as ph_barcode %}
+                            {{ph_barcode|safe}}
+                    </center>
+                    <strong>Mã vận đơn</strong>: {{item.tracking_code}}
+                    {% if item.bag_id %}
+                        <br />
+                        <strong>Mã bao hàng</strong>: {% ph_item_from_dict bags item.bag_id %}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 50%;">
+                    {{ item.created_at|date:'Y-m-d' }} {{ item.created_at|time:'H:i' }}
+                </td>
+                <td style="width: 50%;">
+                    {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                    {{ gross_weight | intcomma }} kg
+                </td>
+            </tr>
+            <tr>
+                {% ph_item_from_dict customers item.customer_id as customer %}
+                <td class="break-word">
+                    <center><strong>Từ</strong></center>
+                    <strong>Họ và Tên</strong>: {{customer.from_name|default:''}} <br/>
+                    <strong>Địa chỉ</strong>: <span style="width: 170px;word-wrap:break-word;display:inline-block;">{{customer.from_address|default:''}}</span>
+                </td>
+                <td class="break-word">
+                    <center><strong>Đến</strong></center>
+                    <strong>Họ và Tên</strong>: {{customer.to_name|default:''}} <br/>
+                    <strong>SĐT</strong>: {{customer.to_phone|default:''}} <br/>
+                    <strong>Địa chỉ</strong>: {{customer.to_address|default:''}}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <center>
+                        <strong>
+                            SẢN PHẨM
+                        </strong>
+                    </center>
+                    <strong>Tên sản phẩm</strong>: {{item.product_name_cn}} | {{item.product_name_vi|default:''}} <br/>
+                    <strong>Số lượng</strong>: {{item.total_quantity | intcomma}} <br/>
+                    <trong>Giá trị kê khai hải quan:</trong>
+                    {{item.total_amount | intcomma}} VNĐ
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <center>
+                        Không mở gói hàng, không đồng kiểm
+                    </center>
+                    <br/>
+                    <center>
+                        {% ph_barcode item.tracking_code as ph_barcode %}
+                            {{ph_barcode|safe}}
+                    </center>
+                </td>
+            </tr>
+        </table>
+        {% if forloop.counter < orders|length %}
+        <div class="clear-fix hidden-print">&nbsp;</div>
+        <div class="pagebreak"></div>
+        {% endif %}
+        {% empty %}
+        <div class="alert alert-danger" role="alert">
+            Không có dữ liệu
+        </div>
+        {% endfor %}
+        {% if orders %}
+            <div class="btn-group-vertical btn-print hidden-print">
+            <button class="btn btn-info" onclick="window.print();"><i class="fa fa-print"></i> In bưu kiện</button>
+            </div>
+        {% endif %}
+        {% endif %}
+{% endblock %}

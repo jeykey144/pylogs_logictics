@@ -1,0 +1,243 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/js/official_goods/create.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-box"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmCreate" action="{% url 'official_goods:create' %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <h1 class="h4 mb-1 text-gray-800">Thông tin bưu kiện</h1>
+                        <div class="clearfix">&nbsp;</div>
+                        {% if not request|is_customer %}
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="customer_code">{% ph_text_name "customer_code" %}</label>
+                                <select class="form-control select2" name="customer_code" id="customer_code"
+                                        aria-label='{% ph_text_name "customer_code" %}'>
+                                    <option value="">{% ph_text_name "customer_code" %}</option>
+                                    {% for key, val in customercache.items %}
+                                    <option value="{{key}}"> {{key}} - {{val.username}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="tracking_code" class="small">{% ph_text_name "tracking_code" True %}</label>
+                                <input type="text" class="form-control form-control-user2" id="tracking_code"
+                                       placeholder='{% ph_text_name "tracking_code" True %}' name="tracking_code"
+                                       required>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="product_name" class="small">{% ph_text_name "product_name" True %}</label>
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "product_name" True %}' name="product_name"
+                                       value="{{ item.product_name|default:'Chưa khai thông tin' }}"
+                                       id="product_name" required>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="invoice_product_name" class="small">{% ph_text_name "invoice_product_name" %}</label>
+                                <input type="text" class="form-control form-control-user2"
+                                       value="{{ item.invoice_product_name|default:'' }}"
+                                       placeholder='{% ph_text_name "invoice_product_name" %}'
+                                       name="invoice_product_name" id="invoice_product_name">
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="invoice_amount" class="small">{% ph_text_name "invoice_amount" %} (VNĐ)</label>
+                                <input type="text" class="form-control form-control-user2" id="invoice_amount"
+                                       value="{{ item.invoice_amount|intdot }}"
+                                       placeholder='{% ph_text_name "invoice_amount" %}' name="invoice_amount">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                <label for="invoice_amount" class="small">{% ph_text_name "gross_weight" True %} (Kg)</label>
+                                <input type="number" class="form-control form-control-user2"
+                                       value="{{ gross_weight|default:'' }}" step="0.001"
+                                       placeholder='{% ph_text_name "gross_weight" True %}' name="gross_weight"
+                                       required>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="volume" class="small">{% ph_text_name "volume" True %}</label>
+                                <input type="number" class="form-control form-control-user2" id="volume"
+                                       value="{{ item.volume|default:'' }}" step="0.001"
+                                       placeholder='{% ph_text_name "volume" True %}' name="volume" required>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="total_quantity" class="small">{% ph_text_name "total_quantity" %}</label>
+                                <input type="number" class="form-control form-control-user2" id="total_quantity"
+                                       value="{{ item.total_quantity|default:'' }}"
+                                       placeholder='{% ph_text_name "total_quantity" %}' name="total_quantity">
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="number_of_packages" class="small">{% ph_text_name "number_of_packages" %}</label>
+                                <input type="number" class="form-control form-control-user2"
+                                       value="{{ item.number_of_packages|default:'' }}" id="number_of_packages"
+                                       placeholder='{% ph_text_name "number_of_packages" %}' name="number_of_packages">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <label for="sub_tracking_code" class="small">{% ph_text_name "sub_tracking_code" %}</label>
+                                <input type="text" class="form-control form-control-user2" value="{{ item.sub_tracking_code|default:'' }}"
+                                       placeholder='{% ph_text_name "sub_tracking_code" %}' name="sub_tracking_code"
+                                       id="sub_tracking_code">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <label for="to_address" class="small">{% ph_text_name "to_address" True %}</label>
+                                <input type="text" class="form-control form-control-user2" value="{{ item.to_address|default:'Chưa khai thông tin' }}"
+                                       placeholder='{% ph_text_name "to_address" True %}' name="to_address"
+                                       id="to_address" required>
+                            </div>
+                        </div>
+
+                        <h1 class="h4 mb-1 text-gray-800">Thông tin sản phẩm</h1>
+                        <div class="clearfix">&nbsp;</div>
+
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="product_url" class="small">{% ph_text_name "product_url" %}</label>
+                                <input type="text" class="form-control form-control-user2" id="product_url"
+                                       value="{{ item.product_url|default:'' }}"
+                                       placeholder='{% ph_text_name "product_url" %}' name="product_url">
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="material" class="small">{% ph_text_name "material" %}</label>
+                                <input type="text" class="form-control form-control-user2" id="material"
+                                       value="{{ item.material|default:'' }}"
+                                       placeholder='{% ph_text_name "material" %}' name="material">
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="item_unit" class="small">{% ph_text_name "item_unit" %}</label>
+                                <select class="form-control" name="item_unit" id="item_unit"
+                                    aria-label='{% ph_text_name "item_unit" %}'>
+                                    <option value="">{% ph_text_name "item_unit" %}</option>
+                                    {% for val in dvt %}
+                                        <option value="{{val.code}}"
+                                        {% if val.code == item.item_unit %} selected {% endif %} >
+                                            {{val.name}}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="voltage" class="small">{% ph_text_name "voltage" %}</label>
+                                <input type="text" class="form-control form-control-user2"
+                                       value="{{ item.voltage|default:'' }}" id="voltage"
+                                       placeholder='{% ph_text_name "voltage" %}' name="voltage">
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="manufacturer" class="small">{% ph_text_name "manufacturer" %}</label>
+                                <input type="text" class="form-control form-control-user2" id="manufacturer"
+                                       value="{{ item.manufacturer|default:'' }}"
+                                       placeholder='{% ph_text_name "manufacturer" %}' name="manufacturer">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <label for="description" class="small">{% ph_text_name "description" %}</label>
+                                <input type="text" class="form-control form-control-user2" value="{{ item.description|default:'' }}"
+                                       placeholder='{% ph_text_name "description" %}' name="description" id="description">
+                            </div>
+                        </div>
+
+                        {% if request|is_privilege:10 %}
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="import_tax" class="small">{% ph_text_name "import_tax" True %}</label>
+                                {% multiplication_filter item.import_tax 100 as import_tax %}
+                                <input type="number" class="form-control form-control-user2" id="import_tax"
+                                       value="{{ import_tax }}" step="0.1"
+                                       placeholder='{% ph_text_name "import_tax" True %}' name="import_tax" required>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label>Thuế VAT(%):</label>
+                                {% multiplication_filter item.vat 100 as vat %}
+                                <input type="number" class="form-control form-control-user2" value="{{ vat }}"
+                                    step="0.1" placeholder='Thuế VAT' name="vat" required>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <label for="file-input" class="form-label">Chọn ảnh</label>
+                                <input type="file" name="file" id="file-input">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="submit" class="btn btn-success btn-user2 btn-block" data-action="save"><i
+                                        class="fas fa-plus"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                                </button>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <button type="submit" class="btn btn-primary btn-user2 btn-block" data-action="save&refresh">
+                                    <i class="fas fa-redo-alt"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+$(document).ready(function(){
+    $("#invoice_amount").on("input", function(){
+        let value = $(this).val();
+
+        // bỏ ký tự không phải số
+        value = value.replace(/\D/g, "");
+
+        if(value === ""){
+            $(this).val("");
+            return;
+        }
+
+        // format VNĐ
+        let formatted = new Intl.NumberFormat("vi-VN").format(value);
+        $(this).val(formatted);
+    });
+});
+</script>
+{% endblock %}

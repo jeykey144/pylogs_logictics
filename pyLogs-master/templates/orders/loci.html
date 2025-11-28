@@ -1,0 +1,182 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+
+<link href="{% static 'sb2/datetimepicker/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/bs4-editable/css/bootstrap-editable.css' %}" rel="stylesheet">
+<script src="{% static 'sb2/bs4-editable/js/bootstrap-editable.min.js' %}"></script>
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<script src="{% static 'sb2/datetimepicker/js/bootstrap-datetimepicker.min.js' %}"></script>
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/orders/loci.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"> <i class="fas fa-boxes"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}</h1>
+
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmCreate" method="get">
+                        {% csrf_token %}
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "tracking_code" %}' name="tracking_code"
+                                       value="{{request|request_input_match:'tracking_code'}}"
+                                >
+                            </div>
+
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "tracking_code_vi" %}' name="tracking_code_vi"
+                                       value="{{request|request_input_match:'tracking_code_vi'}}"
+                                >
+                            </div>
+
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "bag_code" %}' name="bag_code"
+                                       value="{{request|request_input_match:'bag_code'}}"
+                                >
+                            </div>
+
+                            <div class="col-sm-3 mb-sm-0 form-group">
+                                <select class="form-control" name="status" aria-label='{% ph_text_name "status" %}'>
+                                    <option value="">{% ph_text_name "status" %}</option>
+                                    {% for key, val in order_status.items %}
+                                    <option value="{{val.id}}"
+                                            {% request_select_match request 'status' val.id %}>{{val.name}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-4 mb-sm-0 form-group">
+                                <label for="from_date">{% ph_text_name "from_date" %}:</label>
+                                <div class="input-group date" id="from_date">
+                                    {% now 'Y-m-01 00:00:00' as from_date %}
+                                    {% now 'Y-m-d 23:59:59' as to_date %}
+                                    <input type="text"
+                                           value="{% request_datetime_match request 'from_date' from_date %}"
+                                           class="form-control"
+                                           name="from_date" required/>
+                                    <div class="input-group-addon input-group-append">
+                                        <div class="input-group-text">
+                                            <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 mb-sm-0 form-group">
+                                <label for="to_date">{% ph_text_name "to_date" %}:</label>
+                                <div class="input-group date" id="to_date">
+                                    <input type="text" value="{% request_datetime_match request 'to_date' to_date %}"
+                                           class="form-control"
+                                           name="to_date" required/>
+                                    <div class="input-group-addon input-group-append">
+                                        <div class="input-group-text">
+                                            <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-sm-0">
+                                <label></label>
+                                <button type="submit" class="btn btn-primary btn-user2 btn-block mt-2"><i
+                                        class="fas fa-search"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>
+                                ID
+                            </th>
+                            <th>Mã bưu kiện</th>
+                            <th>Mã bao hàng</th>
+                            <th>Mã khách hàng</th>
+                            <th>Trạng thái</th>
+                            <th>Ghi chú</th>
+                            <th>Nhập <br />kho TQ</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in data %}
+                        <tr rel="{{ item.id }}">
+                            <td>
+                                {{ item.id }}
+                            </td>
+                            <td>
+                                <code>{{ item.tracking_code }}</code> <br />
+                                <code>{{ item.tracking_code_vi }}</code> <br />
+                                {{ item.created_at|date:'Y-m-d' }} {{ item.created_at|time:'H:i' }}
+                            </td>
+                            <td>
+                                {{ item.bag_code }}
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable" data-type="text"
+                                   data-title='{% ph_text_name "customer_code" %}'
+                                   data-name="customer_code" data-pk='{{ item.id }}' data-value='{{ item.customer_code }}'>{{ item.customer_code }}</a>
+                            </td>
+                            <td>
+                                {% ph_item_from_dict type_service item.type_service 'name' %} <br />
+                                {% ph_item_from_dict type_order item.type_order 'name' %} <br />
+                                {% ph_item_from_dict order_status item.status 'name' %}
+                            </td>
+                            <td>
+                                {{ item.description }}
+                            </td>
+                            <td>
+                                {{ item.imported_cn_wh_at|date:'Y-m-d' }} {{ item.imported_cn_wh_at|time:'H:i' }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

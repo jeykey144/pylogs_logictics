@@ -1,0 +1,91 @@
+{% load humanize %}
+{% if code == 'error' %}
+    <div class="x_content">
+        <div class="clearfix">&nbsp;</div>
+        <div class="row">
+            <div class="col-md-2"></div>
+            <div class="col-md-8">
+                <center>
+                    <div class="alert alert-danger" role="alert">
+                        {{ message }}
+                    </div>
+                </center>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="x_content">
+        <div class="clearfix">&nbsp;</div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row row-eq-height">
+                    <div class="col-md-12 col-sm-12 col-xs-12 animated fadeInDown">
+                        <div class="well profile_view full-h">
+                            <div class="col-sm-12">
+                                <ul class="list-group list-group-horizontal">
+                                    <li class="list-group-item" style="border: none !important">
+                                        <i class="fas fa-barcode"></i>
+                                        <span class="pointer">{{ item.tracking_code|default:'' }}</span>
+                                    </li>
+                                    <li class="list-group-item" style="border: none !important">
+                                        <i class="fas fa-user"></i>
+                                        <span class="pointer">{{ item.customer_code|default:'' }}</span>
+                                    </li>
+                                    <li class="list-group-item" style="border: none !important">
+                                        <i class="fas fa-balance-scale"></i>
+                                        {% fraction_filter item.gross_weight 1000 as gross_weight %}
+                                        <span class="pointer">{{ gross_weight | intcomma }} kg</span>
+                                    </li>
+                                    <li class="list-group-item" style="border: none !important">
+                                        <i class="fas fa-truck"></i>
+                                        <span class="pointer">Bưu kiện chính ngạch</span>
+                                    </li>
+                                    <li class="list-group-item" style="border: none !important">
+                                        <i class="fas fa-home"></i>
+                                        <span class="pointer">Xuân Phương</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix">&nbsp;</div>
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xs-12 animated fadeInDown">
+                        <div class="well profile_view full-h">
+                            <div class="col-sm-12">
+                                <h4 class="brief text-center"><i>Trạng thái hiện tại:</i>
+                                    <strong>{% ph_item_from_dict status_cache item.status 'name' %}</strong>
+                                </h4>
+                                <br/>
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Thời gian</th>
+                                            <th>Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for journey in order_status %}
+                                        <tr>
+                                            <th scope="row">{{ forloop.counter }}</th>
+                                            <td>
+                                                {{ journey.created_at|date:'Y-m-d' }} {{ journey.created_at|time:'H:i' }}
+                                            </td>
+                                            <td>
+                                                {% ph_item_from_dict status_cache journey.status 'name' %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

@@ -1,0 +1,165 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/users/list.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-people-carry"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+    <div class="btn-toolbar float-right">
+        <button type="button" class="btn btn-info mr-5" id="add_user">
+            <i class="fas fa-user-plus"></i>
+            {% ph_btn_name request.resolver_match|full_resolver_match_name 1 %}
+        </button>
+    </div>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmSearch" action="{% url 'users' %}" method="get">
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "username" %}' name="username"
+                                       value="{{request|request_input_match:'username'}}"
+                                >
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0">
+                                <input type="text" class="form-control form-control-user2"
+                                       placeholder='{% ph_text_name "phone" %}' name="phone"
+                                       value="{{request|request_input_match:'phone'}}"
+                                >
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <select class="form-control" name="privilege_id"
+                                        aria-label='{% ph_text_name "privilege" %}'>
+                                    <option value="">{% ph_text_name "privilege" %}</option>
+                                    {% for key, val in privileges.items %}
+                                    <option value="{{val.id}}"
+                                            {% request_select_match request 'privilege_id' val.id %}>{{val.name}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <select class="form-control" name="warehouse_id"
+                                        aria-label='{% ph_text_name "warehouse" %}'>
+                                    <option value="">{% ph_text_name "warehouse" %}</option>
+                                    {% for key, val in warehouses.items %}
+                                    <option value="{{val.id}}"
+                                            {% request_select_match request 'warehouse_id' val.id %}>{{val.name}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                                <select class="form-control" name="status"
+                                        aria-label='{% ph_text_name "status" %}'>
+                                    <option value="">{% ph_text_name "status" %}</option>
+                                    {% for key, val in user_status.items %}
+                                    <option value="{{val.id}}"
+                                            {% request_select_match request 'status' val.id %}>{{val.name}}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+                            <div class="col-sm-2 mb-3 mb-sm-0 form-group">
+                                <button type="submit" class="btn btn-info btn-user2 btn-block">
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <input type="checkbox" class="custom-control-input" id="customCheck">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "username" %}</th>
+                            <th>{% ph_text_name "fullname" %}</th>
+                            <th>{% ph_text_name "phone" %}</th>
+                            <th>{% ph_text_name "privilege" %}</th>
+                            <th>{% ph_text_name "status" %}</th>
+                            <th>{% ph_text_name "created_at" %}</th>
+                            <th style="width: 11%;">{% ph_text_name "action" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in users %}
+                        <tr rel="{{ item.id }}">
+                            <td>
+                                {{ item.username }}
+                            </td>
+                            <td>
+                                {{ item.first_name|default:'' }} {{ item.last_name|default:'' }}
+                            </td>
+                            <td>
+                                {{ item.phone }}
+                            </td>
+                            <td>
+                                {% ph_item_from_dict privileges item.privilege_id 'name' %}
+                            </td>
+                            <td>
+                                {% if item.is_active == 1 %}
+                                    <span class="badge badge-success">
+                                {% else %}
+                                    <span class="badge badge-warning">
+                                {% endif %}
+                                {% ph_item_from_dict user_status item.is_active 'name' %}
+                                </span>
+                            </td>
+                            <td>
+                                {{ item.date_joined|date:'Y-m-d' }} {{ item.date_joined|time:'H:i' }}
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="text-info edit-user" rel="{{ item.id }}">
+                                    <i class="fas fa-users-cog"></i> {% ph_btn_name request.resolver_match|full_resolver_match_name 3 %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="UserModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+</div>
+{% endblock %}

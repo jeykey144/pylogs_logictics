@@ -1,0 +1,146 @@
+// Call the dataTables jQuery plugin
+$(document).ready(function () {
+    var total_item = 0;
+    var csrf_token = $('input[name="csrfmiddlewaretoken"]').val();
+
+    const table = $('#dataTable').DataTable({
+        columnDefs: [
+            {
+                orderable: false,
+                targets: 0,
+            },
+            {
+                data: null,
+                defaultContent: '<a href="javascript:;" class="text-danger remove-item"><i class="fas fa-trash-alt"></i>Xoá</a>',
+                targets: -1
+            }
+        ],
+        order: [[1, 'asc']],
+    });
+
+    $('#tableCheckAll').change(function () {
+        var rows = table.rows().nodes();
+        $(rows).toggleClass('selected', $(this).is(':checked'));
+    });
+
+    $('#dataTable').on('click', 'tr', function () {
+        $(this).toggleClass('selected');
+    });
+
+    $('#dataTable').on('click', '.remove-item', function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+        let elem = $(this);
+        let row = $(this).parents('tr');
+        table.row(row).remove().draw();
+
+        return true;
+    });
+
+    table.on('order.dt search.dt', function () {
+        let i = 1;
+        table
+            .cells(null, 0, {search: 'applied', order: 'applied'})
+            .every(function (cell) {
+                this.data(i++);
+            });
+    }).draw();
+
+    function get_selected() {
+        var list_id = [];
+        table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+            var row = table.row(rowIdx).node();
+            if ($(row).hasClass('selected')) list_id.push($(row).attr('rel'));
+        });
+        return list_id;
+    }
+
+    $('#frmCreate').submit(function (event) {
+        let elem = $(this);
+
+        event.stopPropagation();
+        event.preventDefault();
+
+        let data = elem.serialize();
+
+        $.ajax({
+            url: '/orders/imported-cnwh/',
+            type: 'POST',
+            dataType: 'json',
+            data: data
+        })
+            .done(function (json) {
+                if (json.code == 'success') {
+                    total_item = total_item + 1;
+                    $('#total_item').html($.number(total_item));
+
+                    let rowNode = table.row.add([
+                        '',
+                        json.data.tracking_code,
+                        json.data.status_name,
+                        json.data.description,
+                    ])
+                        .draw()
+                        .node();
+                    $(rowNode).attr('rel', json.data.id)
+
+                    $.notify("Thành công", "success");
+
+                    $( "input[name='tracking_code']" ).val('').trigger( "focus" );
+                } else {
+                    $.notify(json.message, "error");
+                }
+            })
+            .fail(function () {
+                $.notify('Server đang bận, xin thử lại.', "error");
+            });
+    });
+
+    $('#imported-cnwh').click(function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+
+        let elem = $(this);
+        elem.attr('disabled', 'disabled');
+
+        var list_id = get_selected();
+
+        if (list_id.length === 0) {
+            $.notify("Bạn phải chọn bưu kiện trước khi thực hiện thao tác.", "warning");
+            elem.removeAttr('disabled');
+            return;
+        }
+
+        if (confirm('Bạn chắc chắn muốn cập nhật trạng thái các kiện hàng đã chọn') == true) {
+            $.ajax({
+                url: '/orders/update-cnwh/',
+                type: 'POST',
+                dataType: 'json',
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("X-CSRFToken", csrf_token);
+                },
+                data: {
+                    'data': list_id.toString(),
+                }
+            })
+                .done(function (json) {
+                    if (json.code == 'success') {
+                        $.notify("Thành công", "success");
+                        elem.removeAttr('disabled');
+                        location.reload();
+                    } else {
+                        $.notify(json.message, "error");
+                        elem.removeAttr('disabled');
+                    }
+                })
+                .fail(function () {
+                    $.notify('Server đang bận, xin thử lại.', "error");
+                    elem.removeAttr('disabled');
+                });
+        } else {
+            elem.removeAttr('disabled');
+        }
+
+        return;
+    });
+});

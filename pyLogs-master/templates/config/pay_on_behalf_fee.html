@@ -1,0 +1,224 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/bs4-editable/css/bootstrap-editable.css' %}" rel="stylesheet">
+<script src="{% static 'sb2/bs4-editable/js/bootstrap-editable.min.js' %}"></script>
+{% endblock %}
+
+{% block footer %}
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/config/pay_on_behalf_fee.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-cogs"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form class="user" id="frmCreate" action="{% url 'config:tallyfee' %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-group row">
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "from_amount" %}' name="from_amount" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "to_amount" %}' name="to_amount" required>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip0" %}' name="vip0" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip1" %}' name="vip1" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip2" %}' name="vip2" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip3" %}' name="vip3" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip4" %}' name="vip4" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip5" %}' name="vip5" required>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip6" %}' name="vip6" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip7" %}' name="vip7" required>
+                        </div>
+                        <div class="col-sm-2 mb-3 mb-sm-0">
+                            <input type="number" class="form-control form-control-user2"
+                               placeholder='{% ph_text_name "vip8" %}' name="vip8" required>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block">
+                                <i class="fas fa-plus"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="table-responsive">
+                    {% csrf_token %}
+                    <table class="table table-bordered" style="clear: both">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "ID" %}</th>
+                            <th>{% ph_text_name "from_amount" %}</th>
+                            <th>{% ph_text_name "to_amount" %}</th>
+                            <th>{% ph_text_name "vip0" %}</th>
+                            <th>{% ph_text_name "vip1" %}</th>
+                            <th>{% ph_text_name "vip2" %}</th>
+                            <th>{% ph_text_name "vip3" %}</th>
+                            <th>{% ph_text_name "vip4" %}</th>
+                            <th>{% ph_text_name "vip5" %}</th>
+                            <th>{% ph_text_name "vip6" %}</th>
+                            <th>{% ph_text_name "vip7" %}</th>
+                            <th>{% ph_text_name "vip8" %}</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in data %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "from_amount" %}' data-min="0" data-max="100000000000"
+                                   data-name="from_amount" data-pk='{{ item.id }}' data-value="{{ item.from_amount }}">
+                                    {{ item.from_amount | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "to_amount" %}' data-min="0" data-max="100000000000"
+                                   data-name="to_amount" data-pk='{{ item.id }}' data-value="{{ item.to_amount }}">
+                                    {{ item.to_amount | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip0" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip0" data-pk='{{ item.id }}' data-value="{{ item.vip0 }}">
+                                    {{ item.vip0 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip1" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip1" data-pk='{{ item.id }}' data-value="{{ item.vip1 }}">
+                                    {{ item.vip1 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip2" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip2" data-pk='{{ item.id }}' data-value="{{ item.vip2 }}">
+                                    {{ item.vip2 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip3" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip3" data-pk='{{ item.id }}' data-value="{{ item.vip3 }}">
+                                    {{ item.vip3 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip4" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip4" data-pk='{{ item.id }}' data-value="{{ item.vip4 }}">
+                                    {{ item.vip4 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip5" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip5" data-pk='{{ item.id }}' data-value="{{ item.vip5 }}">
+                                    {{ item.vip5 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip6" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip6" data-pk='{{ item.id }}' data-value="{{ item.vip6 }}">
+                                    {{ item.vip6 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip7" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip7" data-pk='{{ item.id }}' data-value="{{ item.vip7 }}">
+                                    {{ item.vip7 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="editable-number" data-type="number"
+                                   data-title='{% ph_text_name "vip8" %}' data-min="0" data-max="100000000000"
+                                   data-name="vip8" data-pk='{{ item.id }}' data-value="{{ item.vip8 }}">
+                                    {{ item.vip8 | intcomma }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="javascript:;" class="text-danger remove-item" rel="{{ item.id }}"><i
+                                        class="fas fa-trash-alt"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="DeliveryModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+{% endblock %}

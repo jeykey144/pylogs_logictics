@@ -1,0 +1,86 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/bs4-editable/css/bootstrap-editable.css' %}" rel="stylesheet">
+<script src="{% static 'sb2/bs4-editable/js/bootstrap-editable.min.js' %}"></script>
+{% endblock %}
+
+{% block footer %}
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/js/config/config.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-cogs"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    {% csrf_token %}
+                    <div class="table-responsive">
+                        <table id="user" class="table table-bordered" style="clear: both">
+                            <tbody>
+                            <tr>
+                                <td style="width: 35%;">{% ph_text_name "rate" %} (vnd)</td>
+                                <td>
+                                    <a href="javascript:;" class="editable-number" data-type="number"
+                                       data-title='{% ph_text_name "rate" %}'
+                                       data-name="rate">{% ph_item_from_dict config 'rate' 'value' %}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>{% ph_text_name "commission" %} (%)</td>
+                                <td>
+                                    <a href="javascript:;" class="editable-number" data-type="number"
+                                       data-title='{% ph_text_name "commission" %}'
+                                       data-min="0" data-max="100"
+                                       data-name="commission">{% ph_item_from_dict config 'commission' 'value' %}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>{% ph_text_name "insurance" %} (%)</td>
+                                <td>
+                                    <a href="javascript:;" class="editable-number" data-type="number"
+                                       data-title='{% ph_text_name "insurance" %}' data-min="0" data-max="100"
+                                       data-name="insurance">{% ph_item_from_dict config 'insurance' 'value' %}</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>{% ph_text_name "totallink" %}</td>
+                                <td>
+                                    <a href="javascript:;" class="editable-number" data-type="number"
+                                       data-title='{% ph_text_name "totallink" %}' data-min="1" data-max="200"
+                                       data-name="totallink">{% ph_item_from_dict config 'totallink' 'value' %}</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

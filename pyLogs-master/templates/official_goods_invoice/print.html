@@ -1,0 +1,254 @@
+{% extends "layouts/print_backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+{% endblock %}
+
+{% block footer %}
+{% endblock %}
+
+{% block main %}
+    <style type="text/css">
+        .main_container {
+            width: 21cm;
+			margin: 0 auto;
+			padding: 10px 20px;
+			box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+			font-weight: 400;
+        }
+
+        .table.sub-form {
+            margin: 0px;
+        }
+
+        .container {
+            margin: 0 auto;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .table.main-form > tbody > tr > td {
+            padding: 2px 5px 0px 5px !important;
+            border: 2px solid #c0c1c4;
+        }
+
+        .table.main-form > tbody > tr > td > .table td {
+            padding: 0px !important;
+            border: none;
+        }
+
+        .table-bordered {
+            border: 1px solid #dee2e6
+        }
+
+        .no-margin {
+            margin: 0px !important;
+        }
+
+        td span {
+            line-height: 20px;
+        }
+
+        .btn-print {
+            position: fixed;
+            top: 25%;
+            right: 0;
+        }
+
+        .break-word{
+            word-wrap:break-word;
+        }
+
+        @media print {
+            .hidden-print{display:none!important}
+
+            .logo {
+                height: 20px !important;
+            }
+
+            p {
+                margin-bottom: 0px !important;
+            }
+
+            .pagebreak {
+                page-break-before: always;
+            }
+        }
+    </style>
+    {% load static %}
+    {% if message %}
+        <div class="alert alert-danger" role="alert">
+            {{ message }}
+        </div>
+    {% else %}
+        <div class="main_container text-left">
+            {% if invoice %}
+                <div class="row">
+                    <div class="col-sm-8">
+                        <p class="h6 mb-0">HÓA ĐƠN KIỂM PHIẾU XUẤT KHO - PH LOGISTICS</p>
+                        <p class="pt-1">{% Ngay_thang_nam None %}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <p>Số phiếu: {% invoice_code_gen invoice.id  %}</p>
+                    </div>
+                </div>
+                <table class="table table-bordered main-form" class="no-margin">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Dịch Vụ</th>
+                            <th>Đơn Vị</th>
+                            <th>Số Lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền(VNĐ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+
+                            </td>
+                            <td>
+                                Trị giá khai báo
+                            </td>
+                            <td>
+                                PCE
+                            </td>
+                            <td>
+
+                            </td>
+                            <td>
+
+                            </td>
+                            <td class="text-right" >
+                                {{ invoice.invoice_amount | intcomma }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                1
+                            </td>
+                            <td>
+                                Phí vận chuyển
+                            </td>
+                            {% if invoice.weight_freight > invoice.oversized_freight %}
+                                <td>
+                                    KG
+                                </td>
+                                <td class="text-right">
+                                    {% fraction_filter invoice.gross_weight 1000 as gross_weight %}
+                                    {{ gross_weight }}
+                                </td>
+                                <td class="text-right">
+                                    {{ invoice.weight_charge | intcomma }}
+                                </td>
+                                <td class="text-right">
+                                    {{ invoice.weight_freight | intcomma }}
+                                </td>
+                            {% else %}
+                                <td>
+                                    CBM
+                                </td>
+                                <td class="text-right">
+                                    {{ invoice.volume }}
+                                </td>
+                                <td class="text-right">
+                                    {{ invoice.oversized_charge | intcomma }}
+                                </td>
+                                <td class="text-right">
+                                    {{ invoice.oversized_freight | intcomma }}
+                                </td>
+                            {% endif %}
+
+                        </tr>
+                        <tr>
+                            <td>
+                                2
+                            </td>
+                            <td>
+                                Phí Uỷ thác
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td class="text-right">
+                                {{ entrusted_charge_data }} %
+                            </td>
+                            <td class="text-right">
+                                {{ invoice.entrusted_freight | intcomma }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                3
+                            </td>
+                            <td>
+                                Thuế nhập khẩu
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td class="text-right">
+                                {{ import_tax_data }}%
+                            </td>
+                            <td class="text-right">
+                                {{ import_tax_freight|intdot }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                4
+                            </td>
+                            <td>
+                                Thuế VAT
+                            </td>
+                            <td>
+                            </td>
+                            <td>
+                            </td>
+                            <td class="text-right">
+                                {{ vat_data }}%
+                            </td>
+                            <td class="text-right">
+                                {{ vat_freight|intdot }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="6">&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5">
+                                <center>Tổng chi phí dự kiến</center>
+                            </td>
+                            <td class="text-right"><strong> {{ invoice.money_collect | intdot }} </strong></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5">
+                                <center>
+                                    <strong>Giá trung bình</strong> <br />
+                                    KG / CBM / SP
+                                </center>
+                            </td>
+                            <td>&nbsp;</td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+            {% else %}
+                <div class="alert alert-danger" role="alert">
+                    Không có dữ liệu
+                </div>
+            {% endif %}
+        </div>
+        {% if invoice %}
+            <div class="btn-group-vertical btn-print hidden-print">
+                <button class="btn btn-info" onclick="window.print();"><i class="fa fa-print"></i> In Phiếu</button>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

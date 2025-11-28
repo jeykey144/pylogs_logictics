@@ -1,0 +1,167 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/datetimepicker/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<script src="{% static 'sb2/datetimepicker/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script src="{% static 'sb2/js/users/profile.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-user"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-6 col-lg-6">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmUpdate" action="{% url 'profile' %}" method="post">
+                        {% csrf_token %}
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-6 mb-sm-0">
+                                <label for="username">{% ph_text_name "username" %}</label>
+                                <input type="text" class="form-control form-control-user"
+                                       value="{{ current_user.username|default:''}}"
+                                       placeholder='{% ph_text_name "username" True %}' id="username"
+                                       autocomplete="off" readonly>
+                            </div>
+                            <div class="col-sm-6 mb-6 mb-sm-0">
+                                <label for="email">{% ph_text_name "email" %}</label>
+                                <input type="text" class="form-control form-control-user" id="email"
+                                       value="{{ current_user.email|default:''}}"
+                                       placeholder='{% ph_text_name "email" True %}'
+                                       autocomplete="off" readonly
+                                >
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Mã khách hàng</label>
+                            <input type="text" class="form-control form-control-user" id="customer_code"
+                                   value="{{ current_user.customer_code|default:''}}"
+                                   placeholder='{% ph_text_name "customer_code" True %}'
+                                   autocomplete="off" readonly
+                            >
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-6 mb-sm-0">
+                                <label for="last_name">{% ph_text_name "last_name" %}</label>
+                                <input type="text" class="form-control form-control-user" id="last_name"
+                                       value="{{ current_user.last_name|default:''}}"
+                                       placeholder='{% ph_text_name "last_name" True %}' name="last_name"
+                                       autocomplete="off" required readonly>
+                            </div>
+                            <div class="col-sm-6 mb-6 mb-sm-0">
+                                <label for="first_name">{% ph_text_name "first_name" %}</label>
+                                <input type="text" class="form-control form-control-user" id="first_name"
+                                       placeholder='{% ph_text_name "first_name" True %}' name="first_name"
+                                       value="{{ current_user.first_name|default:''}}"
+                                       autocomplete="off" required readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">{% ph_text_name "phone" %}</label>
+                            <input type="text" class="form-control form-control-user" id="phone"
+                                   placeholder='{% ph_text_name "phone" True %}' name="phone"
+                                   value="{{ current_user.phone|default:''}}"
+                                   autocomplete="off" required readonly
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="birthday">Ngày sinh:</label>
+                            <div class="input-group date" id="birthday">
+                                <input type="text"
+                                       value="{{ current_user.birthday|date:'d-m-Y' }}"
+                                       class="form-control"
+                                       name="birthday"
+                                       autocomplete = "off" readonly
+                                       />
+                                <div class="input-group-addon input-group-append">
+                                    <div class="input-group-text">
+                                        <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Button action -->
+                        <div class="row">
+                            <input type="hidden" name="type" value="1">
+                            <!-- Add - 03.11.2025 - Add button submit : Which allow receive infor to system  -->
+                            <div class="col-12 mb-2">
+                                <button type="button" id="btnEdit" class="btn btn-primary btn-block">
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 1 %}
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" id="btnConfirm" class="btn btn-success btn-user2 btn-block" style="display:none;">
+                                    Xác nhận
+                                </button>
+                            </div>
+                            <!-- <button type="submit" class="btn btn-primary btn-user2 btn-block">
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name 1 %}
+                            </button> -->
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6 col-lg-6">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <!-- Card Body -->
+                <div class="card-body">
+                    <form class="user" id="frmChangePassword" action="{% url 'profile' %}" method="post"
+                          oninput='repeat_password.setCustomValidity(new_password1.value != new_password2.value ? "Passwords do not match." : "")'>
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="old_password">Mật khẩu cũ</label>
+                            <input type="password" class="form-control form-control-user" name="old_password"
+                                   id="old_password" placeholder='Mật khẩu cũ'
+                                   autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="new_password1">Mật khẩu mới</label>
+                            <input type="password" class="form-control form-control-user" name="new_password1"
+                                   id="new_password1" placeholder='Mật khẩu mới'
+                                   autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="new_password2">Nhập lại</label>
+                            <input type="password" class="form-control form-control-user" name="new_password2"
+                                   id="new_password2" placeholder='Mật khẩu cũ'
+                                   autocomplete="off">
+                        </div>
+                        <div class="row">
+                            <input type="hidden" name="type" value="2">
+                            <button type="submit" class="btn btn-success btn-user2 btn-block">
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name 1 %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

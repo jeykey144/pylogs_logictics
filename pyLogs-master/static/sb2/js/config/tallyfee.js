@@ -1,0 +1,135 @@
+$(document).ready(function () {
+    var csrf_token = $('input[name="csrfmiddlewaretoken"]').val();
+
+    $('.editable').editable({
+        url: '/config/tallyfee-edit/',
+        ajaxOptions: {
+            type: 'POST',
+            dataType: 'json',
+            beforeSend: function(xhr) {
+                xhr.setRequestHeader("X-CSRFToken", csrf_token);
+            }
+        },
+        params: function (params) {
+            return params;
+        },
+        success: function(response, newValue) {
+            if (response.code == 'success') {
+                $.notify("Thành công", "success");
+                return true;
+            } else {
+                $.notify(response.message, "error");
+                return false;
+            }
+        },
+        error: function(response, newValue) {
+            $.notify('Server đang bận, xin thử lại.', "error");
+            return false;
+        }
+    });
+
+    $('.editable-number').editable({
+        validate: function(value) {
+            var regex = /^[0-9,]+$/;
+            if(! regex.test(value)) {
+                return 'numbers only!';
+            }
+        },
+        display: function(value, response) {
+            let num = $.number(value);
+            $(this).text(num);
+        },
+        pk: 1,
+        url: '/config/tallyfee-edit/',
+        ajaxOptions: {
+            type: 'POST',
+            dataType: 'json',
+            beforeSend: function(xhr) {
+                xhr.setRequestHeader("X-CSRFToken", csrf_token);
+            }
+        },
+        params: function (params) {
+            return params;
+        },
+        success: function(response, newValue) {
+            if (response.code == 'success') {
+                $.notify("Thành công", "success");
+                return true;
+            } else {
+                $.notify(response.message, "error");
+                return false;
+            }
+        },
+        error: function(response, newValue) {
+            $.notify('Server đang bận, xin thử lại.', "error");
+            return false;
+        }
+    });
+
+    $('.remove-item').click(function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+        let elem = $(this);
+        let pk = $(this).attr('rel');
+
+        elem.attr('disabled', 'disabled');
+
+        if (confirm('Bạn chắc chắn muốn xoá cấu hình đã chọn') == true) {
+            $.ajax({
+                url: '/config/tallyfee-delete/' + pk + '/',
+                type: 'DELETE',
+                dataType: 'json',
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader("X-CSRFToken", csrf_token);
+                }
+            })
+                .done(function (json) {
+                    if (json.code == 'success') {
+                        $.notify("Thành công", "success");
+                        location.reload();
+                    } else {
+                        $.notify(json.message, "error");
+                        elem.removeAttr('disabled');
+                    }
+                })
+                .fail(function () {
+                    $.notify('Server đang bận, xin thử lại.', "error");
+                    elem.removeAttr('disabled');
+                });
+        } else {
+            elem.removeAttr('disabled');
+        }
+        return true;
+    });
+
+    $('#frmCreate').submit(function (event) {
+        let elem = $(this);
+        let btn_elem = $('#frmCreate button[type=submit]');
+
+        btn_elem.attr('disabled', 'disabled');
+        event.stopPropagation();
+        event.preventDefault();
+
+        let data = elem.serialize();
+
+        $.ajax({
+            url: '/config/tallyfee/',
+            type: 'POST',
+            dataType: 'json',
+            data: data
+        })
+        .done(function (json) {
+            if (json.code == 'success') {
+                $.notify("Thành công", "success");
+                location.reload();
+            } else {
+                btn_elem.removeAttr('disabled');
+                $.notify(json.message, "error");
+            }
+        })
+        .fail(function () {
+            $.notify('Server đang bận, xin thử lại.', "error");
+            btn_elem.removeAttr('disabled');
+        });
+    });
+});

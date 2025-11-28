@@ -1,0 +1,244 @@
+{% extends "layouts/backend.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %} {% ph_label_name request.resolver_match|full_resolver_match_name 0 %} {% endblock %}
+{% block header %}
+<link href="{% static 'sb2/bs4-editable/css/bootstrap-editable.css' %}" rel="stylesheet">
+<script src="{% static 'sb2/bs4-editable/js/bootstrap-editable.min.js' %}"></script>
+
+<link href="{% static 'sb2/datatables/dataTables.bootstrap4.min.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datatables/dataTables.dataTables.css' %}" rel="stylesheet">
+<link href="{% static 'sb2/datetimepicker/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block footer %}
+<!-- Page level custom scripts -->
+<script src="{% static 'sb2/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'sb2/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'sb2/js/moment.js' %}"></script>
+<script src="{% static 'sb2/datetimepicker/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script src="{% static 'sb2/js/config/cash_in.js' %}"></script>
+{% endblock %}
+
+{% block main %}
+{% load static %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-info"><i class="fas fa-sign-in-alt"></i>
+        {% ph_label_name request.resolver_match|full_resolver_match_name 0 %}
+    </h1>
+</div>
+{% if message %}
+<div class="alert alert-danger" role="alert">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                {% csrf_token %}
+                <form class="user" id="frmSearch" action="{% url 'config:cash_in' %}" method="get">
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control select2" name="merchant_id"
+                                    aria-label='{% ph_text_name "customer_code" %}'>
+                                <option value="">{% ph_text_name "customer_code" %}</option>
+                                {% for key, val in customers.items %}
+                                {% if val.customer_code %}
+                                <option value="{{val.id}}"
+                                        {% request_select_match request 'merchant_id' val.id %} >
+                                {{val.customer_code}} - {{val.username}}
+                                </option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <input type="text" class="form-control form-control-user2"
+                                   placeholder='{% ph_text_name "refer_code" %}' name="refer_code"
+                                   value="{{request|request_input_match:'refer_code'}}"
+                            >
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control" name="status"
+                                    aria-label='{% ph_text_name "status" %}'>
+                                <option value="">{% ph_text_name "status" %}</option>
+                                    {% for key, val in cash_status.items %}
+                                    <option value="{{key}}"
+                                        {% request_select_match request 'status' key %}>{{val.name}}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <select class="form-control" name="payment_method"
+                                    aria-label='{% ph_text_name "payment_method" %}'>
+                                <option value="">{% ph_text_name "payment_method" %}</option>
+                                    {% for key, val in payment_method.items %}
+                                    <option value="{{key}}"
+                                        {% request_select_match request 'payment_method' key %}>{{val.name}}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <label></label>
+                            <select class="form-control" name="bank_id"
+                                    aria-label='{% ph_text_name "bank" %}'>
+                                <option value="">{% ph_text_name "bank" %}</option>
+                                    {% for key, val in banks.items %}
+                                    <option value="{{key}}"
+                                        {% request_select_match request 'bank_id' key %}>
+                                            {{val.account_name}} - {{val.account_number}} - {{val.bank_name}}
+                                    </option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <label for="from_date">{% ph_text_name "from_date" %}:</label>
+                            <div class="input-group date" id="from_date">
+                                {% now 'Y-m-01 00:00:00' as from_date %}
+                                {% now 'Y-m-d 23:59:59' as to_date %}
+                                <input type="text"
+                                       value="{% request_datetime_match request 'from_date' from_date %}"
+                                       class="form-control"
+                                       name="from_date" required/>
+                                <div class="input-group-addon input-group-append">
+                                    <div class="input-group-text">
+                                        <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0 form-group">
+                            <label for="to_date">{% ph_text_name "to_date" %}:</label>
+                            <div class="input-group date" id="to_date">
+                                <input type="text" value="{% request_datetime_match request 'to_date' to_date %}"
+                                       class="form-control"
+                                       name="to_date" required/>
+                                <div class="input-group-addon input-group-append">
+                                    <div class="input-group-text">
+                                        <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="submit" class="btn btn-primary btn-user2 btn-block">
+                                <i class="fas fa-search"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name %}
+                            </button>
+                        </div>
+                        <div class="col-sm-3 mb-3 mb-sm-0">
+                            <button type="button" class="btn btn-warning btn-user2 btn-block" id="export_excel">
+                                <i class="fas fa-file-export"></i>
+                                {% ph_btn_name request.resolver_match|full_resolver_match_name 2 %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th>{% ph_text_name "ID" %}</th>
+                            <th>username</th>
+                            <th>Số tiền</th>
+                            <th>Ngân hàng</th>
+                            <th>Mã tham chiếu</th>
+                            <th>{% ph_text_name "description" %}</th>
+                            <th>Trạng thái</th>
+                            <th>{% ph_text_name "action" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in data %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>
+                                {% ph_item_from_dict customers item.merchant_id 'username' %}
+                            </td>
+                            <td>
+
+                                {{ item.amount | intcomma }} <br />
+                                {% ph_item_from_dict payment_method item.payment_method 'name' %} <br />
+                                {{ item.created_at|date:'Y-m-d' }} {{ item.created_at|time:'H:i' }}
+                            </td>
+                            <td>
+                                {{ item.bank_name}} <br /> {{ item.account_name }} <br />
+                                {{ item.account_number }} <br /> {{ item.branch }}
+                            </td>
+                            <td>
+                                {% if item.status == 0 %}
+                                    <a href="javascript:;" class="editable" data-type="text"
+                                    data-title='{% ph_text_name "refer_code" %}'
+                                    data-name="refer_code" data-pk='{{ item.id }}' data-value='{{ item.refer_code }}'>{{ item.refer_code }}</a>
+                                {% else %}
+                                    {{ item.refer_code }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.status == 0 %}
+                                    <a href="javascript:;" class="editable" data-type="text"
+                                    data-title='{% ph_text_name "description" %}'
+                                    data-name="description" data-pk='{{ item.id }}' data-value='{{ item.description }}'>{{ item.description }}</a>
+                                {% else %}
+                                    {{ item.description }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.status == 0 %}
+                                <a href="javascript:;" class="editable" data-type="select"
+                                   data-title='{% ph_text_name "status" %}'
+                                   data-name="status"
+                                   data-value='{{ item.status }}'
+                                   data-source='{{ editable_cash_status }}'
+                                   data-pk='{{ item.id }}'>
+                                    {% ph_item_from_dict cash_status item.status 'name' %}
+                                </a>
+                                {% else %}
+                                    {% ph_item_from_dict cash_status item.status 'name' %} <br />
+                                    {% ph_item_from_dict users item.user_id 'username' %} <br />
+                                    {{ item.accepted_at|date:'Y-m-d' }} {{ item.accepted_at|time:'H:i' }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'config:cash_in_print' pk=item.id %}" target="_blank" class="text-info"><i class="fa fa-print"></i>
+                                    {% ph_btn_name request.resolver_match|full_resolver_match_name 3 %}
+                                </a>
+                            </td>
+
+                        </tr>
+                        {% empty %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="DeliveryModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true"></div>
+{% endblock %}

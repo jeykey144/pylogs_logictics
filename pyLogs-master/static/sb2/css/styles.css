@@ -1,0 +1,46 @@
+form.user .form-control-user2 {
+    font-size: .8rem;
+    /* border-radius:10rem; */
+    padding: 1.5rem 1rem
+}
+
+form.user .btn-user2{
+    font-size: .8rem;
+    /* border-radius:10rem; */
+    /* padding:.75rem 1rem; */
+}
+
+table#dataTable tr.selected td{
+    background-color: #2596be;
+    box-shadow: inset 0 0 0 9999px #2596be;
+    /* box-shadow: inset 0 0 0 9999px rgba(var(--dt-row-selected), 0.9); */
+}
+
+table#dataTable tr.selected td:first-of-type:before {
+    font-family: "Font Awesome 5 Free";
+    content:'\f058';
+    display: inline-block;
+    padding-right: 3px;
+    vertical-align: middle;
+    font-weight: 900;
+}
+
+select {
+    height: calc(2em + .75rem + 2px) !important;
+}
+
+.select2-container .select2-selection--single {
+    height: calc(2em + .75rem + 2px) !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 45px;
+}
+
+.full-w {
+    width: 100% !important;
+}
+
+.datepicker > div {
+    display: inherit !important;
+}
